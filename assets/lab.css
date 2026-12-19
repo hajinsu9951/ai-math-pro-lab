@@ -41,7 +41,7 @@
 .plot-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .86rem; margin: 4px 0 0; padding: 0; list-style: none; }
 .plot-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
 table.t.small { font-size: .86rem; }
-table.t.small th, table.t.small td { padding: 5px 7px; }
+table.t.small th, table.t.small td { padding: 5px 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 table.t td.w { text-align: left; font-weight: 650; white-space: nowrap; }
 table.t td.z { color: #A0A6B1; }
 table.t td.top { background: #FFF1D6 !important; font-weight: 750; }
