@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TF-IDF 계산기 | PART1-A · 미니1 실습</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/lab.css">
+<script defer src="../assets/site.js"></script>
+<script defer src="../assets/lab.js"></script>
+<script defer src="tfidf.js"></script>
+<script defer src="examples.js"></script>
+<script defer src="p1ui.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로 가기</a>
+<header class="top"><div class="in">
+  <a class="home" href="../index.html">← 실습 허브</a>
+  <span class="tag">PART1-A · 미니1 TF-IDF</span>
+</div></header>
+<main id="main" class="lab-main">
+  <div class="lab-head">
+    <h1>TF-IDF 계산기</h1>
+    <p class="lead">글 몇 편을 붙여 넣거나 예시를 고르면 TF, DF, IDF, TF-IDF 표와 상위어, 두 묶음의 코사인이 바로 나옵니다. IDF는 교과서 식 log₁₀(N/DF)로 셉니다.</p>
+  </div>
+  <div class="link-box">
+    <b>교재와 이어지는 곳</b>
+    <ul>
+      <li>PART1-A 2장 나 1) 식 · <표 6>, 활동 3(3차시) 처리 결정 기록하기, 활동 4(4차시) TF-IDF 계산과 도구 값 검산, 활동 5(5차시) [그림 7]</li>
+      <li>미니1 2시간판: 활동지 ① 개념 손계산(N = 4), ③ 엑셀로 두 묶음 읽기, 화면 5 · 7 · 8</li>
+      <li>실습A 엑셀 ② 시트(C8~J8 본문, B12~B31 살펴볼 단어, E45 · E46 코사인)와 같은 계산입니다.</li>
+    </ul>
+  </div>
+
+  <section class="card" aria-labelledby="h-ex">
+    <h2 id="h-ex">1. 예시 고르기</h2>
+    <div id="ex"></div>
+    <p class="ex-note" id="ex-note"></p>
+    <div class="row" id="e3-set" hidden>
+      <span class="made">연습 초록 처리 설정:</span>
+      <button type="button" class="btn ghost" data-set="1">설정 1 띄어쓰기만</button>
+      <button type="button" class="btn ghost" data-set="2">설정 2 기본 규칙</button>
+      <button type="button" class="btn ghost" data-set="3">설정 3 정확도 → 성능</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-ed">
+    <h2 id="h-ed">2. 글과 살펴볼 단어</h2>
+    <p class="made"><span class="badge-made">지은 글</span> 예시의 글은 모두 실습용으로 지은 글입니다. 내 자료를 붙여 넣어도 이 브라우저 안에서만 계산하고 어디에도 보내지 않습니다.</p>
+    <div id="ed"></div>
+    <div class="ctl-grid">
+      <label>뺄 말 (쉼표로 나눔)<input type="text" id="stop" placeholder="예: 본, 연구, 결과"></label>
+      <label>같은 말 묶기 (A=B)<input type="text" id="same" placeholder="예: 정확도=성능"></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-out">
+    <h2 id="h-out">3. 결과</h2>
+    <div class="kpis" id="kpis"></div>
+    <div id="check"></div>
+    <h3>TF · DF · IDF</h3>
+    <p class="made">TF = 한 글에 나온 횟수, DF = 그 단어가 나온 글의 수, IDF = log₁₀(N/DF). 노란 칸은 그 글의 TF-IDF 1위입니다.</p>
+    <div id="t1"></div>
+    <h3>TF-IDF = TF × IDF</h3>
+    <div id="t2"></div>
+    <h3>글마다 TF-IDF 상위어</h3>
+    <div id="tops" class="kpis"></div>
+    <div id="grp"></div>
+    <div class="q-box"><b>생각해 볼 질문</b>모든 글에 나온 단어의 IDF는 얼마인가요? TF 순위와 TF-IDF 순위가 가장 크게 다른 단어는 무엇이고, 왜 그런가요?</div>
+  </section>
+
+  <ul class="lab-nav" aria-label="PART1-A 실습 페이지">
+    <li><a href="tfidf.html" aria-current="page">TF-IDF 계산기</a></li>
+    <li><a href="decision.html">처리 결정 바꾸기</a></li>
+    <li><a href="cosine.html">코사인 실험</a></li>
+    <li><a href="../index.html">실습 허브</a></li>
+  </ul>
+</main>
+<footer class="foot"><span>2026 인공지능 수학 전문과정 · PART1-A TF-IDF 실습. 예시 글은 모두 실습용으로 지은 글입니다.</span></footer>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var fmt = Lab.fmt, esc = Lab.esc;
+  var key = (location.hash.match(/ex=(\w+)/) || [])[1] || 'mini8';
+  var ex = P1EX.clone(key);
+  var stopEl = document.getElementById('stop'), sameEl = document.getElementById('same');
+
+  function pick(k) {
+    key = k; ex = P1EX.clone(k); stopEl.value = ''; sameEl.value = '';
+    document.getElementById('e3-set').hidden = k !== 'e3';
+    if (history.replaceState) history.replaceState(null, '', '#ex=' + k);
+    P1UI.editor('ed', ex, run); run();
+  }
+  document.querySelectorAll('#e3-set [data-set]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = b.getAttribute('data-set'), base = P1EX.get('e3');
+      ex.words = s === '1' ? [] : base.nouns.slice(); ex.count = s === '1' ? 'space' : 'prefix';
+      stopEl.value = s === '1' ? '' : '본, 연구, 결과'; sameEl.value = s === '3' ? '정확도=성능' : '';
+      P1UI.editor('ed', ex, run); run();
+    });
+  });
+  stopEl.addEventListener('input', run); sameEl.addEventListener('input', run);
+
+  function run() {
+    var opt = { count: P1UI.countOf(ex), base: '10', stop: P1UI.splitWords(stopEl.value), same: P1UI.parseSame(sameEl.value) };
+    var r = TF.analyze(P1UI.model(ex), opt), N = r.N;
+    var k = ['<div class="kpi"><span>글의 수 N</span><b>' + N + '</b></div>', '<div class="kpi"><span>단어 종류(DF ≥ 1)</span><b>' + r.types + '</b></div>'];
+    if (r.groups.length >= 2) {
+      var isBook = key === 'mini8' && opt.count === 'char' && !opt.stop.length && !Object.keys(opt.same).length && JSON.stringify(ex) === JSON.stringify(P1EX.get('mini8'));
+      k.push('<div class="kpi' + (isBook ? ' match' : '') + '"><span>TF 코사인 (' + esc(r.groups[0]) + ' · ' + esc(r.groups[1]) + ')</span><b>' + P1UI.cosText(r.cosTF) + '</b></div>');
+      k.push('<div class="kpi' + (isBook ? ' match' : '') + '"><span>TF-IDF 코사인</span><b>' + P1UI.cosText(r.cosTI) + '</b></div>');
+    }
+    document.getElementById('kpis').innerHTML = k.join('');
+    var chk = '';
+    if (key === 'mini8') chk = '<p class="made">교재 값: 엑셀 ② 시트 E45 TF 0.485, E46 TF-IDF 0.209, 논문 1위 탐구 3.010, 뉴스 1위 도입 1.806(PART1-A 활동 6 예시).</p>';
+    if (key === 'd4') chk = '<p class="made">교재 값: DF 4 · 3 · 2 · 2 · 1 · 2, IDF 0 · 0.125 · 0.301 · 0.301 · 0.602 · 0.301. 1위: D1 탐지 0.903, D2 피해 1.204, D3 교육 0.903, D4 탐지 · 교육 0.602(동점).</p>';
+    if (key === 'e3') chk = '<p class="made">교재 값: 설정 1은 25종, 조사가 붙은 조각이 0.477 동점. 설정 2는 12종, E2 규제 · E3 교육 0.954. 설정 3은 11종, E1 성능 0.954. 딥페이크는 세 설정 모두 IDF 0.</p>';
+    if (/새/.test(P1EX.get(key).tag)) chk = '<p class="made">새 예시입니다. 교재에 정답값이 없으니 손계산 한 줄(TF × log₁₀(N/DF))로 표의 값 하나를 직접 확인해 보세요.</p>';
+    document.getElementById('check').innerHTML = chk;
+
+    var rows = r.rows.filter(function (x) { return x.df > 0; });
+    var topIdx = r.docs.map(function (d, j) { var t = TF.topDoc(r, j, 1)[0]; return t ? t.v : -1; });
+    var h1 = ['단어'].concat(r.docs.map(function (d) { return esc(d.id) + ' TF'; }), ['DF', 'IDF']);
+    var b1 = rows.map(function (x) { return [{ v: esc(x.word), cls: 'w' }].concat(x.tf.map(function (v) { return { v: v, cls: v ? '' : 'z' }; }), [x.df, fmt(x.idf, 3)]); });
+    document.getElementById('t1').innerHTML = rows.length ? Lab.table(h1, b1) : '<p>단어가 없습니다. 글이나 단어 목록을 확인하세요.</p>';
+    var gh = r.groups.length >= 2 ? r.groups.map(function (G) { return esc(G) + ' 합'; }) : [];
+    var h2 = ['단어'].concat(r.docs.map(function (d) { return esc(d.id); }), gh);
+    var b2 = rows.map(function (x) {
+      return [{ v: esc(x.word), cls: 'w' }].concat(x.tfidf.map(function (v, j) { return { v: fmt(v, 3), cls: v > 0 && Math.abs(v - topIdx[j]) < 1e-12 ? 'top' : (v ? '' : 'z') }; }),
+        r.groups.length >= 2 ? r.groups.map(function (G) { return { v: fmt(x.gTI[G], 3), cls: 'hl' }; }) : []);
+    });
+    document.getElementById('t2').innerHTML = rows.length ? Lab.table(h2, b2) : '';
+    document.getElementById('tops').innerHTML = r.docs.map(function (d, j) { return '<div class="kpi"><span>' + esc(d.id) + (d.group ? ' · ' + esc(d.group) : '') + '</span>' + P1UI.rankHtml(TF.topDoc(r, j, 3)) + '</div>'; }).join('');
+    var g = '';
+    if (r.groups.length >= 2) {
+      g = '<h3>묶음별 상위 5개: TF 순위와 TF-IDF 순위</h3><div class="cmp">' + r.groups.slice(0, 2).map(function (G) {
+        return '<div><h3>' + esc(G) + '</h3><div class="cmp"><div><span class="made">TF 합</span>' + P1UI.rankHtml(TF.topGroup(r, G, 'tf', 5), 0) + '</div><div><span class="made">TF-IDF 합</span>' + P1UI.rankHtml(TF.topGroup(r, G, 'ti', 5)) + '</div></div></div>';
+      }).join('') + '</div><p class="made">값이 같으면 엑셀 ② 시트처럼 단어 목록에서 아래쪽 단어를 먼저 적습니다.</p>';
+    }
+    document.getElementById('grp').innerHTML = g;
+  }
+  P1UI.picker('ex', 'ex-note', key, pick);
+  pick(key);
+});
+</script>
+</body>
+</html>

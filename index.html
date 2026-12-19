@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 인공지능 수학 전문과정 실습 허브</title>
+<meta name="description" content="교사 연수 교재 PART1-A(TF-IDF) · 미니1, PART3-A(기울기 원정대)와 이어지는 계산 실습 페이지">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/lab.css">
+<style>
+  .hub-hero { background: #1B2233; color: #fff; }
+  .hub-hero .in { max-width: 1040px; margin: 0 auto; padding: 36px 18px 30px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: center; }
+  .hub-hero h1 { font-size: clamp(1.6rem, 5vw, 2.5rem); line-height: 1.22; margin: 0 0 .4em; letter-spacing: -0.03em; }
+  .hub-hero p { color: rgba(255,255,255,.88); margin: 0 0 10px; }
+  .hub-hero img { width: 100%; height: 300px; object-fit: cover; object-position: 50% 40%; border-radius: 14px; display: block; }
+  .entry { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: -18px 0 18px; position: relative; }
+  .entry a.door { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--sh); padding: 18px 20px; border-top: 6px solid var(--p1); }
+  .entry a.door.p3 { border-top-color: var(--p3); }
+  .entry a.door:hover { box-shadow: 0 0 0 3px var(--p1-weak), var(--sh); }
+  .entry a.door.p3:hover { box-shadow: 0 0 0 3px var(--p3-weak), var(--sh); }
+  .entry .k { font-size: .8rem; font-weight: 800; letter-spacing: .02em; color: var(--p1-deep); }
+  .entry .p3 .k { color: var(--p3-deep); }
+  .entry h2 { font-size: 1.3rem; margin: 4px 0 6px; }
+  .entry p { margin: 0 0 8px; color: var(--ink-2); font-size: .95rem; }
+  .entry .go { font-weight: 800; color: var(--p1-deep); }
+  .entry .p3 .go { color: var(--p3-deep); }
+  .pages { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .pages li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; background: #fff; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 12px 14px; }
+  .pages a { font-weight: 800; font-size: 1.05rem; }
+  .pages .where { grid-column: 1 / -1; font-size: .88rem; color: var(--ink-2); }
+  .pages .cnt { font-size: .8rem; font-weight: 800; background: var(--bg); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+  .dl { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .dl li { background: #fff; border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 10px 14px; }
+  .dl small { display: block; color: var(--ink-2); }
+  @media (max-width: 700px) {
+    .hub-hero .in { grid-template-columns: 1fr; padding: 24px 14px 30px; }
+    .hub-hero img { display: none; }
+    .entry { grid-template-columns: 1fr; margin-top: -14px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로 가기</a>
+<section class="hub-hero" aria-labelledby="h-hero">
+  <div class="in">
+    <div>
+      <p style="font-weight:700;color:#F6C98F;margin-bottom:6px">2026 인공지능 수학 전문과정 · 교사 연수 실습</p>
+      <h1 id="h-hero">교재의 계산을<br>직접 바꿔 보는 실습 페이지</h1>
+      <p>교재 표의 값을 그대로 다시 만들고, 처리 결정 · 학습률 · 시작점을 바꿔 결과가 어떻게 달라지는지 봅니다. 페이지마다 교재 기본 예시와 새 예시가 3개 이상 있습니다.</p>
+      <p class="made" style="color:rgba(255,255,255,.75)">설치 없이 브라우저에서 열리고, 계산은 모두 내 기기 안에서 합니다. 입력한 글은 어디에도 보내지 않습니다.</p>
+    </div>
+    <img src="img/hf_card_a.png" alt="골짜기를 찾아 내려가는 원정대 그림(기울기 원정대 카드 그림)" width="880" height="1168">
+  </div>
+</section>
+<main id="main" class="lab-main">
+  <div class="entry">
+    <a class="door p1" href="#part1">
+      <span class="k">PART1-A · 미니1</span>
+      <h2>TF-IDF와 처리 결정</h2>
+      <p>같은 글인데 도구마다 상위어와 코사인이 다른 까닭을 계산으로 가립니다. 엑셀 ② 시트 E45 0.485, E46 0.209를 그대로 다시 만듭니다.</p>
+      <span class="go">실습 페이지 3개 보기 ↓</span>
+    </a>
+    <a class="door p3" href="#part3">
+      <span class="k">PART3-A</span>
+      <h2>기울기 원정대: 경사하강과 역전파</h2>
+      <p>학습률 k, 손실함수, 시작점, 입력 단위를 바꾸며 수렴 · 진동 · 발산과 죽은 뉴런을 확인합니다.</p>
+      <span class="go">실습 페이지 4개 보기 ↓</span>
+    </a>
+  </div>
+
+  <section class="card" id="part1" aria-labelledby="h-p1">
+    <h2 id="h-p1">PART1-A · 미니1 TF-IDF 실습</h2>
+    <ul class="pages">
+      <li><a href="p1/tfidf.html">TF-IDF 계산기</a><span class="cnt">예시 6개</span>
+        <span class="where">PART1-A 2장 나 1) · <표 6>, 활동 3 · 4 · 5([그림 7]) / 미니1 활동지 ①③ / 실습A ② 시트 E45 · E46</span></li>
+      <li><a href="p1/decision.html">처리 결정 바꾸기</a><span class="cnt">예시 6개 · 결정 단추 5개</span>
+        <span class="where">PART1-A 2장 나 1) 2) · <표 6> · [그림 2] [그림 3] · <표 9> [그림 8], 활동 3 · 4 · 5 / 미니1 활동지 ④(결정 ① ②)</span></li>
+      <li><a href="p1/cosine.html">코사인 실험</a><span class="cnt">예시 4개 + 작은 벡터 5개</span>
+        <span class="where">PART1-A 2장 나 2) 4) · <표 7>, 활동 5(모든 TF 두 배 · N = 2 함정) / 미니1 활동지 ⑤</span></li>
+    </ul>
+    <p class="made">예시 가운데 딥페이크 D1~D4, 시범 묶음 N = 8, 연습 초록 E1~E3은 교재 값과 같고, 스마트폰과 수면 · 급식과 잔반 · 폭염 세 묶음은 실습용으로 새로 지은 글입니다.</p>
+  </section>
+
+  <section class="card" id="part3" aria-labelledby="h-p3">
+    <h2 id="h-p3">PART3-A 기울기 원정대 실습</h2>
+    <ul class="pages">
+      <li><a href="p3/index.html">일곱 단계 실습실</a><span class="cnt">7단계</span>
+        <span class="where">PART3-A <표 15> 웹 실습실 일곱 단계, 활동 1~5</span></li>
+      <li><a href="p3/sim.html">경사하강 시뮬레이터</a><span class="cnt">예시 10개</span>
+        <span class="where">PART3-A 활동 1(세 장면) · 활동 2(학습률의 벽) · 활동 5, 2장 나 3) <표 8> <표 9> · 5) [그림 4] · 6) [그림 5], 4장 <표 20></span></li>
+      <li><a href="p3/two.html">두 매개변수와 조건수</a><span class="cnt">예시 7개</span>
+        <span class="where">PART3-A 활동 3, <표 10>(약 228,000배) · [그림 8], 2장 나 4)</span></li>
+      <li><a href="p3/backprop.html">역전파 한 단계</a><span class="cnt">예시 5개 + r^m 표</span>
+        <span class="where">PART3-A 활동 4, <표 11> · <표 17>, 2장 나 7) <표 12>, [그림 5] 죽은 뉴런</span></li>
+    </ul>
+    <p class="made">기호는 교재와 같습니다: 학습률 k, 손실 L, 휨 L″, 이차함수 f(u) = cu², 층 수 m, 휨 최댓값 H(벽 k &lt; 2/H).</p>
+  </section>
+
+  <section class="card" id="dl" aria-labelledby="h-dl">
+    <h2 id="h-dl">내려받기</h2>
+    <ul class="dl">
+      <li><a href="downloads/실습A_미니1_2시간판_배포용.xlsx" download>실습A 미니1 2시간판 엑셀 (배포용)</a><small>① 손계산 · ② 내 말뭉치 시트. 정답 시트를 지운 사본입니다. TF-IDF 계산기 페이지와 값이 같습니다.</small></li>
+      <li><a href="downloads/실습B_기울기원정대_경사하강_역전파_학생용.xlsx" download>실습B 기울기 원정대 엑셀 (학생용)</a><small>시트 ①~⑤. PART3-A 페이지들과 값이 같습니다.</small></li>
+      <li><a href="materials/원정대카드_인쇄용_A4.pdf">원정대 카드 인쇄용 A4 (PDF)</a><small>PART3-A 활동 1. 잉크 절약판: <a href="materials/원정대카드_인쇄용_A4_잉크절약.pdf">원정대카드_인쇄용_A4_잉크절약.pdf</a></small></li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-use">
+    <h2 id="h-use">쓰는 법</h2>
+    <ol>
+      <li>교재의 QR 코드로 들어오면 그 활동과 이어지는 페이지가 열립니다.</li>
+      <li>먼저 교재 기본 예시로 교재 표의 값이 그대로 나오는지 확인합니다.</li>
+      <li>값 하나를 바꾸기 전에 결과를 예측해 적고, 바꾼 뒤 견줍니다.</li>
+      <li>새 예시와 내 자료로 같은 질문을 다시 던집니다. 학생 이름이나 학번은 입력하지 않습니다.</li>
+    </ol>
+  </section>
+</main>
+<footer class="foot"><span>2026 인공지능 수학 전문과정 연수 실습 페이지. 예시 자료는 교육용 가상 자료이거나 실습용으로 지은 글입니다. 그림은 AI로 만든 그림입니다.</span></footer>
+</body>
+</html>

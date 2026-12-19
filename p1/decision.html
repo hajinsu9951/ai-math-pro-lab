@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>처리 결정 바꾸기 | PART1-A · 미니1 실습</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/lab.css">
+<script defer src="../assets/site.js"></script>
+<script defer src="../assets/lab.js"></script>
+<script defer src="tfidf.js"></script>
+<script defer src="examples.js"></script>
+<script defer src="p1ui.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로 가기</a>
+<header class="top"><div class="in">
+  <a class="home" href="../index.html">← 실습 허브</a>
+  <span class="tag">PART1-A · 미니1 TF-IDF</span>
+</div></header>
+<main id="main" class="lab-main">
+  <div class="lab-head">
+    <h1>처리 결정 바꾸기</h1>
+    <p class="lead">주제어 빼기, 불용어, 로그 밑, 평활, 끝의 +1을 켜고 끄면 상위어 순위와 두 묶음의 코사인이 어떻게 바뀌는지 기준(교과서 식)과 나란히 봅니다.</p>
+  </div>
+  <div class="link-box">
+    <b>교재와 이어지는 곳</b>
+    <ul>
+      <li>PART1-A 2장 나 1) 도구마다 IDF 식이 다른 까닭 · <표 6> · [그림 2] · [그림 3], 2) 순위와 코사인이 유지되는 조건, <표 9> [그림 8]을 읽는 법</li>
+      <li>PART1-A 활동 3(처리 결정 기록지), 활동 4 ③ 결정 카드(정답 코드 칸 7), 활동 5 시트에서 바꾸기</li>
+      <li>미니1 2시간판: 활동지 ④ 처리 결정 예측과 확인(결정 ① 주제어 빼기 · 결정 ② 평활 + 끝의 +1), 화면 9~13</li>
+    </ul>
+  </div>
+
+  <section class="card" aria-labelledby="h-ex">
+    <h2 id="h-ex">1. 예시 고르기</h2>
+    <div id="ex"></div>
+    <p class="ex-note" id="ex-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-dc">
+    <h2 id="h-dc">2. 처리 결정</h2>
+    <p class="made">먼저 예측을 적고 켜 보세요. 미니1 활동지 ④는 결정 ①과 ②의 E46을 먼저 예측합니다.</p>
+    <div class="row" id="presets">
+      <button type="button" class="btn ghost" data-p="base">기준(교과서 식)</button>
+      <button type="button" class="btn ghost" data-p="d1">결정 ① 주제어 빼기</button>
+      <button type="button" class="btn ghost" data-p="d2">결정 ② 평활 + 끝의 +1</button>
+      <button type="button" class="btn ghost" data-p="ln">밑만 ln으로</button>
+      <button type="button" class="btn ghost" data-p="noun">명사만 세기</button>
+    </div>
+    <div class="checks" role="group" aria-label="처리 결정">
+      <label><input type="checkbox" id="c-topic"> 주제어 빼기 (<span id="topic-name"></span>)</label>
+      <label><input type="checkbox" id="c-stop"> 불용어 빼기</label>
+      <label><input type="checkbox" id="c-smooth"> 평활 (1 + N)/(1 + DF)</label>
+      <label><input type="checkbox" id="c-plus1"> 끝의 +1</label>
+    </div>
+    <div class="ctl-grid">
+      <label>로그 밑<select id="c-base"><option value="10">10 (교과서 log₁₀)</option><option value="e">e (ln, TEXTOM · scikit-learn)</option><option value="2">2 (log₂, Gensim)</option></select></label>
+      <label>셈 방식<select id="c-count"><option value="char">글자 그대로 (엑셀 ② 시트)</option><option value="noun">명사 + 조사만 (칸 12)</option><option value="prefix">명사 목록 앞부분 맞춤 (칸 8)</option><option value="space">띄어쓰기 낱말 그대로</option></select></label>
+      <label>불용어 목록<input type="text" id="c-stoplist" value="연구, 분석"></label>
+    </div>
+    <p class="made">지금 IDF 식: <span class="formula" id="formula"></span></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-cmp">
+    <h2 id="h-cmp">3. 기준과 나란히 보기</h2>
+    <div class="cmp" id="cmp"></div>
+    <div id="read"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-card">
+    <h2 id="h-card">4. 결정 카드: 한 문서에서 다섯 가지 IDF 식</h2>
+    <p class="made">PART1-A <표 6>과 같은 표를 지금 예시의 한 문서로 만듭니다. 딥페이크 D1~D4 예시의 D2를 고르면 교재 값(피해 1.204 · 규제 0.903 → 평활 + 1에서 3.833 · 4.532로 뒤집힘)이 나옵니다.</p>
+    <div class="ctl-grid"><label>문서<select id="card-doc"></select></label></div>
+    <div id="card"></div>
+    <div class="q-box"><b>읽는 법</b>밑만 바꾸면 모든 값이 같은 수배가 되어 순위가 그대로입니다. 끝의 +1은 TF가 큰 단어에 TF만큼을 얹어 주므로 순위를 뒤집을 수 있습니다. 뒤집히는 문턱은 TF가 p > q인 두 단어에서 (q·IDF_B − p·IDF_A)/(p − q)보다 더하는 수가 클 때입니다.</div>
+  </section>
+
+  <ul class="lab-nav" aria-label="PART1-A 실습 페이지">
+    <li><a href="tfidf.html">TF-IDF 계산기</a></li>
+    <li><a href="decision.html" aria-current="page">처리 결정 바꾸기</a></li>
+    <li><a href="cosine.html">코사인 실험</a></li>
+    <li><a href="../index.html">실습 허브</a></li>
+  </ul>
+</main>
+<footer class="foot"><span>2026 인공지능 수학 전문과정 · PART1-A TF-IDF 실습. 예시 글은 모두 실습용으로 지은 글입니다.</span></footer>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var fmt = Lab.fmt, esc = Lab.esc, $ = function (id) { return document.getElementById(id); };
+  var key = (location.hash.match(/ex=(\w+)/) || [])[1] || 'mini8';
+  var ex;
+  var C = { topic: $('c-topic'), stop: $('c-stop'), smooth: $('c-smooth'), plus1: $('c-plus1'), base: $('c-base'), count: $('c-count'), stoplist: $('c-stoplist') };
+  Object.keys(C).forEach(function (k) { C[k].addEventListener(C[k].type === 'text' ? 'input' : 'change', run); });
+
+  function set(p) {
+    C.topic.checked = p === 'd1'; C.stop.checked = key === 'e3'; C.smooth.checked = p === 'd2'; C.plus1.checked = p === 'd2';
+    C.base.value = (p === 'd2' || p === 'ln') ? 'e' : '10';
+    C.count.value = p === 'noun' ? 'noun' : baseCount();
+    run();
+  }
+  function baseCount() { return ex.count === 'table' ? 'char' : (key === 'e3' ? 'prefix' : P1EX.get(key).count); }
+  document.querySelectorAll('#presets [data-p]').forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-p')); }); });
+
+  function pick(k) {
+    key = k; ex = P1EX.clone(k);
+    if (history.replaceState) history.replaceState(null, '', '#ex=' + k);
+    $('topic-name').textContent = ex.topic;
+    C.stoplist.value = k === 'e3' ? '본, 연구, 결과' : k === 'd4' ? '기술' : '연구, 분석';
+    if (k === 'e3') { ex.words = ex.nouns.slice(); ex.count = 'prefix'; }
+    C.count.disabled = ex.count === 'table';
+    var sel = $('card-doc'); sel.innerHTML = ex.docs.map(function (d, j) { return '<option value="' + j + '"' + ((k === 'd4' && j === 1) ? ' selected' : '') + '>' + esc(d.id) + (d.group ? ' · ' + esc(d.group) : '') + '</option>'; }).join('');
+    set('base');
+  }
+  $('card-doc').addEventListener('change', run);
+
+  function options(useMine) {
+    if (!useMine) return { count: baseCount(), base: '10', stop: key === 'e3' ? ['본', '연구', '결과'] : [] };
+    var stop = [];
+    if (C.topic.checked) stop.push(ex.topic);
+    if (C.stop.checked) stop = stop.concat(P1UI.splitWords(C.stoplist.value));
+    return { count: ex.count === 'table' ? 'char' : C.count.value, base: C.base.value, smooth: C.smooth.checked, plus1: C.plus1.checked, stop: stop };
+  }
+  function side(title, r, other) {
+    var h = ['<div><h3>' + title + '</h3><p class="made">IDF = <span class="formula">' + esc(r.idfName) + '</span>' + (r.opt.stop.length ? ' · 뺀 말: ' + esc(r.opt.stop.join(', ')) : '') + ' · 셈: ' + esc(P1UI.COUNT_NAMES[r.opt.count] || '') + '</p>'];
+    if (r.groups.length >= 2) {
+      var d = function (a, b) { if (!other || isNaN(a) || isNaN(b) || Math.abs(a - b) < 5e-4) return ''; return ' <small style="color:var(--bad)">(' + (a > b ? '+' : '−') + fmt(Math.abs(a - b), 3) + ')</small>'; };
+      h.push('<div class="kpis"><div class="kpi"><span>TF 코사인</span><b>' + P1UI.cosText(r.cosTF) + '</b>' + d(r.cosTF, other && other.cosTF) + '</div><div class="kpi"><span>TF-IDF 코사인</span><b>' + P1UI.cosText(r.cosTI) + '</b>' + d(r.cosTI, other && other.cosTI) + '</div></div>');
+      h.push('<div class="cmp">' + r.groups.slice(0, 2).map(function (G) { return '<div><span class="made">' + esc(G) + ' TF-IDF 상위 5</span>' + P1UI.rankHtml(TF.topGroup(r, G, 'ti', 5)) + '</div>'; }).join('') + '</div>');
+    } else {
+      h.push('<div class="cmp">' + r.docs.map(function (dd, j) { return '<div><span class="made">' + esc(dd.id) + ' 상위 3</span>' + P1UI.rankHtml(TF.topDoc(r, j, 3)) + '</div>'; }).join('') + '</div>');
+    }
+    h.push('<p class="made">단어 종류 ' + r.types + '개</p></div>');
+    return h.join('');
+  }
+  function run() {
+    if (!ex) return;
+    var model = P1UI.model(ex), o0 = options(false), o1 = options(true);
+    var r0 = TF.analyze(model, o0), r1 = TF.analyze(model, o1);
+    $('formula').textContent = r1.idfName;
+    $('cmp').innerHTML = side('기준: 교과서 식', r0) + side('내가 바꾼 결정', r1, r0);
+    var read = '';
+    if (key === 'mini8' && r0.groups.length >= 2) {
+      read = '<div class="q-box"><b>교재 <표 9>와 견주기</b>주제어 인공지능 빼기: TF 0.485 → 0.429, TF-IDF 0.209 → 0.206. 밑 log₁₀ → ln: 0.209 그대로. 평활 + 끝의 +1(ln): 0.209 → 0.365. 명사만 세기: TF 0.522, TF-IDF 0.184. 위의 단추로 하나씩 눌러 같은 값이 나오는지 확인하세요.</div>';
+    } else if (key === 'e3') {
+      read = '<div class="q-box"><b>활동 3의 세 설정</b>기준은 설정 2(명사 목록 앞부분 맞춤 + 본 · 연구 · 결과 빼기, 12종)입니다. 셈 방식을 띄어쓰기 낱말로 바꾸면 조사가 붙은 조각이 다시 올라옵니다. 같은 말 묶기는 TF-IDF 계산기 페이지의 설정 3 단추로 해 보세요.</div>';
+    } else if (/새/.test(P1EX.get(key).tag)) {
+      read = '<div class="q-box"><b>새 예시로 예측해 보기</b>주제어(' + esc(ex.topic) + ')를 빼면 TF 코사인과 TF-IDF 코사인 가운데 어느 쪽이 더 바뀔까요? 주제어의 DF가 N에 가까울수록 IDF가 0에 가까워 TF-IDF 쪽은 거의 그대로입니다.</div>';
+    }
+    $('read').innerHTML = read;
+    // 결정 카드
+    var j = Number($('card-doc').value) || 0;
+    var top = TF.topDoc(r0, j, 3).map(function (x) { return x.word; });
+    if (!top.length) { $('card').innerHTML = '<p class="made">이 문서에는 값이 있는 단어가 없습니다.</p>'; return; }
+    var forms = [['log₁₀(N/DF)', '교과서(기준)', {}], ['ln(N/DF)', 'TEXTOM · tidytext', { base: 'e' }], ['log₂(N/DF)', 'Gensim', { base: '2' }],
+      ['ln((1+N)/(1+DF))', '평활만 (Spark 꼴)', { base: 'e', smooth: true }], ['ln((1+N)/(1+DF)) + 1', 'scikit-learn 기본', { base: 'e', smooth: true, plus1: true }]];
+    var rows = forms.map(function (f) {
+      var o = { count: o0.count, base: f[2].base || '10', smooth: !!f[2].smooth, plus1: !!f[2].plus1, stop: o0.stop };
+      var r = TF.analyze(model, o), vals = top.map(function (w) { var rr = r.rows.filter(function (x) { return x.word === w; })[0]; return rr ? rr.tfidf[j] : 0; });
+      var order = top.map(function (w, i) { return { w: w, v: vals[i] }; }).sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.w; }).join(' > ');
+      return [{ v: f[0], cls: 'w' }, f[1]].concat(vals.map(function (v) { return fmt(v, 3); }), [{ v: esc(order), cls: order === top.join(' > ') ? '' : 'top' }]);
+    });
+    $('card').innerHTML = Lab.table(['IDF 식', '쓰는 도구'].concat(top.map(esc), ['순위']), rows) + '<p class="made">노란 칸은 기준과 순위가 달라진 줄입니다. 문서 ' + esc(ex.docs[j].id) + ', 기준 상위 3개 단어.</p>';
+  }
+  P1UI.picker('ex', 'ex-note', key, pick);
+  pick(key);
+});
+</script>
+</body>
+</html>

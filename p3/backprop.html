@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역전파 한 단계 | PART3-A 기울기 원정대</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/lab.css">
+<script defer src="../assets/site.js"></script>
+<script defer src="../assets/lab.js"></script>
+<script defer src="calc.js"></script>
+</head>
+<body class="part3">
+<a class="skip" href="#main">본문 바로 가기</a>
+<header class="top"><div class="in">
+  <a class="home" href="../index.html">← 실습 허브</a>
+  <span class="tag">PART3-A 기울기 원정대</span>
+</div></header>
+<main id="main" class="lab-main">
+  <div class="lab-head">
+    <h1>역전파 한 단계</h1>
+    <p class="lead">두 층 모델 z = w₁x + b₁, h = ReLU(z), ŷ = w₂h + b₂, 손실 L = (ŷ − y)²에서 앞으로 한 번, 뒤로 한 번 계산하고, 수치 미분으로 검산한 뒤 학습률 k로 한 번 갱신합니다.</p>
+  </div>
+  <div class="link-box">
+    <b>교재와 이어지는 곳</b>
+    <ul>
+      <li>PART3-A 활동 4(4차시) 역전파 손계산과 수치 검산: <표 17> 네 규칙, <표 11> 한 표본의 순전파 값과 손실 기울기, 활동지 4</li>
+      <li>PART3-A 2장 나 7) 층 수 m과 기울기 소실 · 폭발 <표 12>, 죽은 뉴런 [그림 5] 오른쪽</li>
+      <li>실습B 엑셀 시트 ③(역전파 한 단계) · ④(여러 번 학습)와 같은 계산입니다.</li>
+    </ul>
+  </div>
+
+  <section class="card" aria-labelledby="h-ex">
+    <h2 id="h-ex">1. 예시 고르기</h2>
+    <div id="ex"></div>
+    <p class="ex-note" id="ex-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-ctl">
+    <h2 id="h-ctl">2. 값 넣기</h2>
+    <div class="ctl-grid">
+      <label>입력 x<input type="number" id="x" step="0.5" value="2"></label>
+      <label>정답 y<input type="number" id="y" step="0.1" value="14.2"></label>
+      <label>w₁<input type="number" id="w1" step="0.1" value="0.5"></label>
+      <label>b₁<input type="number" id="b1" step="0.1" value="0.5"></label>
+      <label>w₂<input type="number" id="w2" step="0.1" value="1"></label>
+      <label>b₂<input type="number" id="b2" step="0.1" value="0.5"></label>
+      <label>학습률 k<input type="number" id="k" step="0.001" value="0.01"></label>
+      <label>검산 ε<select id="eps"><option>0.1</option><option>0.01</option><option selected>0.001</option><option>0.0001</option></select></label>
+      <label>활성화<select id="sw"><option value="1">ReLU 켬</option><option value="0">ReLU 끔(직선)</option></select></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-fw">
+    <h2 id="h-fw">3. 앞으로 · 뒤로 (<표 11> · <표 17>)</h2>
+    <div class="kpis" id="fk"></div>
+    <div id="bw"></div>
+    <div id="dead"></div>
+    <h3>수치 미분 검산</h3>
+    <p class="made">기울기 ≈ (L(값 + ε) − L(값 − ε)) ÷ (2ε). 상대 오차가 10⁻⁶보다 작으면 역전파 값이 맞습니다.</p>
+    <div id="num"></div>
+    <h3>학습률 k로 한 번 갱신</h3>
+    <div id="up"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-rm">
+    <h2 id="h-rm">4. 층 수 m과 기울기 소실 · 폭발 (<표 12>)</h2>
+    <p>층마다 기울기에 비슷한 수 r이 곱해진다고 하면, m층을 거슬러 온 기울기는 r<sup>m</sup>배가 됩니다.</p>
+    <div class="ctl-grid">
+      <label>층마다 곱해지는 수 r<input type="number" id="r" step="0.05" value="0.9"></label>
+      <label>층 수 m<input type="range" id="m" min="1" max="60" value="50"><span class="num" id="mv">50</span></label>
+    </div>
+    <div class="kpis" id="rk"></div>
+    <div id="rt"></div>
+    <div id="rg"></div>
+  </section>
+
+  <ul class="lab-nav" aria-label="PART3-A 실습 페이지">
+    <li><a href="index.html">일곱 단계 실습실</a></li>
+    <li><a href="sim.html">경사하강 시뮬레이터</a></li>
+    <li><a href="two.html">두 매개변수와 조건수</a></li>
+    <li><a href="backprop.html" aria-current="page">역전파 한 단계</a></li>
+    <li><a href="../index.html">실습 허브</a></li>
+  </ul>
+</main>
+<footer class="foot"><span>2026 인공지능 수학 전문과정 · PART3-A 기울기 원정대 실습. 기온 · 전력량 자료는 교육용 가상 자료입니다.</span></footer>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var fmt = Lab.fmt, esc = Lab.esc, $ = function (id) { return document.getElementById(id); };
+  var EX = [
+    { key: 'book', tag: '교재 기본', title: 'x = 2, y = 14.2, w₁ = 0.5, b₁ = 0.5, w₂ = 1, b₂ = 0.5', v: { x: 2, y: 14.2, w1: 0.5, b1: 0.5, w2: 1, b2: 0.5, k: 0.01, sw: '1' }, note: '교재 값: z = 1.5, h = 1.5, ŷ = 2.0, L = 148.84, ∂L/∂ŷ = −24.4, ∂L/∂w₂ = −36.6, ∂L/∂b₂ = −24.4, ∂L/∂h = −24.4, ReLU′ = 1, ∂L/∂z = −24.4, ∂L/∂w₁ = −48.8, ∂L/∂b₁ = −24.4.', src: '활동 4, <표 11>, 시트 ③' },
+    { key: 'dead', tag: '교재', title: '죽은 뉴런: b₁ = −2', v: { x: 2, y: 14.2, w1: 0.5, b1: -2, w2: 1, b2: 0.5, k: 0.01, sw: '1' }, note: 'z = −1이라 ReLU가 꺼지고 ReLU′ = 0입니다. w₁ · b₁ · w₂로 가는 기울기가 모두 0이 되어 b₂만 움직입니다. 시트 ④에서 b₁ = −2로 시작하면 150번 뒤에도 손실 11.47.', src: '활동 4 · 활동 1 장면 ③, [그림 5]' },
+    { key: 'kink', tag: '교재', title: '꺾인 점 근처: z = 0', v: { x: 2, y: 14.2, w1: 0.5, b1: -1, w2: 1, b2: 0.5, k: 0.01, sw: '1' }, note: 'z가 정확히 0이면 ReLU′(0) = 0으로 약속합니다. 이때 ε 검산은 오른쪽과 왼쪽 기울기의 평균이 나와 역전파 값과 어긋납니다. 꺾인 점에서는 검산이 맞지 않을 수 있다는 예입니다.', src: '활동 4 검산, <표 17>' },
+    { key: 'lin', tag: '새 예시', title: 'ReLU를 끈 직선 모델과 견주기', v: { x: 2, y: 14.2, w1: 0.5, b1: -2, w2: 1, b2: 0.5, k: 0.01, sw: '0' }, note: '같은 b₁ = −2라도 ReLU를 끄면 h = z = −1이 그대로 지나가 모든 매개변수에 기울기가 생깁니다. 죽은 뉴런이 ReLU 때문에 생긴다는 것을 확인합니다.', src: '집필자 보충 예' },
+    { key: 'new', tag: '새 예시', title: '다른 표본: x = −1, y = 7.8', v: { x: -1, y: 7.8, w1: 1, b1: 2, w2: 2, b2: 1, k: 0.01, sw: '1' }, note: '시트 ①의 둘째 표본(기온 27도 → x = −1)입니다. 손으로 먼저 z, h, ŷ, L과 여덟 칸을 채운 뒤 맞춰 보세요.', src: '활동지 4 연습' }
+  ];
+  function pick(k) {
+    var e = EX.filter(function (x) { return x.key === k; })[0];
+    if (history.replaceState) history.replaceState(null, '', '#ex=' + k);
+    Object.keys(e.v).forEach(function (id) { $(id).value = e.v[id]; });
+    $('ex-note').innerHTML = '<b>' + esc(e.title) + '</b><br>' + esc(e.note) + '<br><span class="made">교재 연결: ' + esc(e.src) + '</span>';
+    run();
+  }
+  function g(id) { return Lab.num($(id).value); }
+  function run() {
+    var x = g('x'), y = g('y'), p = { w1: g('w1'), b1: g('b1'), w2: g('w2'), b2: g('b2') }, k = g('k'), eps = Number($('eps').value), sw = Number($('sw').value);
+    var d = P3.bwd(p, x, y, sw), f = d.f;
+    $('fk').innerHTML = [['z = w₁x + b₁', f.z], ['h = ' + (sw ? 'ReLU(z)' : 'z'), f.h], ['ŷ = w₂h + b₂', f.yh], ['L = (ŷ − y)²', f.L]].map(function (q) { return '<div class="kpi"><span>' + q[0] + '</span><b>' + fmt(q[1], 3) + '</b></div>'; }).join('');
+    $('bw').innerHTML = Lab.table(['순서', '구할 값', '규칙 (<표 17>)', '식', '값'], [
+      ['①', '∂L/∂ŷ', '출발', '2(ŷ − y)', fmt(d.dyh, 3)],
+      ['②', '∂L/∂w₂', '곱셈: 짝을 곱함', '∂L/∂ŷ × h', fmt(d.dw2, 3)],
+      ['③', '∂L/∂b₂', '덧셈: 그대로', '∂L/∂ŷ × 1', fmt(d.db2, 3)],
+      ['④', '∂L/∂h', '곱셈: 짝을 곱함', '∂L/∂ŷ × w₂', fmt(d.dh, 3)],
+      ['⑤', 'h를 z로 미분', 'ReLU: 켜지면 1, z ≤ 0이면 0', sw ? (f.z > 0 ? 'z > 0 → 1' : 'z ≤ 0 → 0') : '직선 → 1', { v: fmt(d.dhdz, 0), cls: d.dhdz === 0 ? 'top' : '' }],
+      ['⑥', '∂L/∂z', '연쇄', '∂L/∂h × ⑤', fmt(d.dz, 3)],
+      ['⑦', '∂L/∂w₁', '곱셈: 짝을 곱함', '∂L/∂z × x', fmt(d.dw1, 3)],
+      ['⑧', '∂L/∂b₁', '덧셈: 그대로', '∂L/∂z × 1', fmt(d.db1, 3)]
+    ].map(function (r) { return r.map(function (c, i) { return i === 1 ? { v: c, cls: 'w' } : c; }); }));
+    $('dead').innerHTML = sw && f.z <= 0 ? '<div class="fb bad" style="display:block">z = ' + fmt(f.z, 3) + ' ≤ 0이라 ReLU가 꺼졌습니다. ⑤가 0이라 ⑥~⑧이 모두 0이고, w₂의 짝 h도 0이라 ②도 0입니다. 이 표본에서는 b₂만 배웁니다.</div>' : '';
+    var lossFn = function (q) { return P3.fwd(q, x, y, sw).L; };
+    $('num').innerHTML = Lab.table(['매개변수', '역전파 값', 'L(+ε)', 'L(−ε)', '수치 미분', '상대 오차'], ['w1', 'b1', 'w2', 'b2'].map(function (key) {
+      var bp = d['d' + key], ng = P3.numGrad(lossFn, p, key, eps), re = P3.relErr(bp, ng.num);
+      return [{ v: key.replace('1', '₁').replace('2', '₂'), cls: 'w' }, fmt(bp, 4), fmt(ng.Lp, 4), fmt(ng.Lm, 4), fmt(ng.num, 4), { v: re < 1e-6 ? '맞음 (' + fmt(re, 1) + ')' : fmt(re, 4), cls: re < 1e-6 ? '' : 'top' }];
+    }));
+    var st = P3.bpStep(p, x, y, k, sw);
+    $('up').innerHTML = Lab.table(['매개변수', '지금', '기울기', '새 값 = 지금 − k × 기울기'], ['w1', 'b1', 'w2', 'b2'].map(function (key) {
+      return [{ v: key.replace('1', '₁').replace('2', '₂'), cls: 'w' }, fmt(p[key], 3), fmt(d['d' + key], 3), fmt(st.p[key], 4)];
+    })) + '<p class="made">손실이 ' + fmt(st.L0, 3) + ' → ' + fmt(st.L1, 3) + '로 ' + (st.L1 < st.L0 ? '줄었습니다.' : '줄지 않았습니다. 학습률이 너무 크거나 기울기가 0입니다.') + ' (k = ' + fmt(k, 3) + ')</p>';
+  }
+  function rm() {
+    var r = Lab.num($('r').value), m = Number($('m').value); $('mv').textContent = m;
+    var v = P3.chainProduct(r, m);
+    $('rk').innerHTML = '<div class="kpi"><span>r<sup>m</sup> = ' + fmt(r, 2) + '<sup>' + m + '</sup></span><b>' + fmt(v, 4) + '</b></div><div class="kpi"><span>판정</span><b style="font-size:1rem">' + (v < 0.01 ? '기울기 소실' : v > 100 ? '기울기 폭발' : '그럭저럭 전달') + '</b></div>';
+    $('rt').innerHTML = Lab.table(['r', '층 수 m', 'r^m', '교재 값'], [[0.25, 10, '9.5 × 10⁻⁷'], [0.9, 50, '0.0052'], [1.1, 50, '117.4'], [1.5, 10, '57.7']].map(function (q) { return [q[0], q[1], fmt(P3.chainProduct(q[0], q[1]), 4), q[2]]; }));
+    var series = [0.25, 0.9, 1, 1.1, 1.5].map(function (rr, i) { var pts = []; for (var j = 0; j <= 60; j++) pts.push([j, Math.log10(Math.pow(rr, j))]); return { pts: pts, color: Lab.COLORS[i], label: 'r = ' + rr }; });
+    series.push({ pts: [[m, Math.log10(Math.max(v, 1e-300))]], color: '#111', dots: true, width: 0.1 });
+    Lab.plot('rg', { series: series, x: [0, 60], y: [-8, 4], xlabel: '층 수 m', ylabel: 'log₁₀ r^m', title: '층 수에 따른 기울기 배율', hlines: [{ y: 0, color: '#888', label: '1배' }] });
+  }
+  ['x', 'y', 'w1', 'b1', 'w2', 'b2', 'k', 'eps', 'sw'].forEach(function (id) { $(id).addEventListener('input', run); });
+  ['r', 'm'].forEach(function (id) { $(id).addEventListener('input', rm); });
+  var key = (location.hash.match(/ex=(\w+)/) || [])[1] || 'book';
+  if (!EX.some(function (e) { return e.key === key; })) key = 'book';
+  Lab.examples('ex', EX, pick, key);
+  pick(key); rm();
+});
+</script>
+</body>
+</html>

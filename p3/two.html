@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 매개변수와 조건수 | PART3-A 기울기 원정대</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/lab.css">
+<script defer src="../assets/site.js"></script>
+<script defer src="../assets/lab.js"></script>
+<script defer src="calc.js"></script>
+</head>
+<body class="part3">
+<a class="skip" href="#main">본문 바로 가기</a>
+<header class="top"><div class="in">
+  <a class="home" href="../index.html">← 실습 허브</a>
+  <span class="tag">PART3-A 기울기 원정대</span>
+</div></header>
+<main id="main" class="lab-main">
+  <div class="lab-head">
+    <h1>두 매개변수와 조건수</h1>
+    <p class="lead">y = ax + b의 a와 b를 함께 갱신합니다. 입력 x를 기온 그대로 쓰느냐, 기준값을 빼서 쓰느냐에 따라 손실 그릇의 모양(두 방향의 휨)과 학습률의 벽이 어떻게 바뀌는지 봅니다.</p>
+  </div>
+  <div class="link-box">
+    <b>교재와 이어지는 곳</b>
+    <ul>
+      <li>PART3-A 활동 3(3차시) 두 매개변수와 입력 단위: <표 10>, [그림 8]</li>
+      <li>PART3-A 2장 나 4) 두 방향의 휨과 조건수, 휨 최댓값 H와 벽 k < 2/H</li>
+      <li>실습B 엑셀 시트 ②(입력의 기준값 K3)와 같은 계산입니다. 활동 3 학생 A(부호 반대) · B(∂L/∂b에 x를 곱함) 갱신표도 고를 수 있습니다.</li>
+    </ul>
+  </div>
+
+  <section class="card" aria-labelledby="h-ex">
+    <h2 id="h-ex">1. 예시 고르기</h2>
+    <div id="ex"></div>
+    <p class="ex-note" id="ex-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-ctl">
+    <h2 id="h-ctl">2. 직접 바꾸기</h2>
+    <div class="ctl-grid">
+      <label>입력 기준값 (x = 기온 − 기준값)<input type="number" id="base" step="0.5" value="28"></label>
+      <label>학습률 k<input type="number" id="k" step="0.01" value="0.1" min="0"></label>
+      <label>갱신 횟수<input type="number" id="n" step="1" value="100" min="1" max="2000"></label>
+      <label>처음 a<input type="number" id="a0" step="0.5" value="0"></label>
+      <label>처음 b<input type="number" id="b0" step="0.5" value="0"></label>
+      <label>갱신식<select id="mode"><option value="ok">바른 갱신</option><option value="A">학생 A: 부호 반대</option><option value="B">학생 B: ∂L/∂b에도 x를 곱함</option></select></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-out">
+    <h2 id="h-out">3. 손실 그릇의 모양</h2>
+    <div class="kpis" id="hk"></div>
+    <div id="hnote"></div>
+    <div class="grid2">
+      <div><h3>등고선 위의 길 (가로 a, 세로 b)</h3><div id="cont"></div></div>
+      <div><h3>걸음마다 손실</h3><div id="lc"></div></div>
+    </div>
+    <h3>세 가지 입력 표현 견주기 (<표 10>)</h3>
+    <div id="t10"></div>
+    <h3>갱신표</h3>
+    <div id="tbl"></div>
+    <div class="q-box"><b>생각해 볼 질문</b>기온을 그대로 넣으면 두 방향의 휨이 약 228,000배 차이가 납니다. 벽은 큰 휨이 정하고, 걸음은 작은 휨 방향으로 아주 느립니다. 기준값 28.5(평균)를 빼면 왜 두 방향이 서로 얽히지 않을까요?</div>
+  </section>
+
+  <ul class="lab-nav" aria-label="PART3-A 실습 페이지">
+    <li><a href="index.html">일곱 단계 실습실</a></li>
+    <li><a href="sim.html">경사하강 시뮬레이터</a></li>
+    <li><a href="two.html" aria-current="page">두 매개변수와 조건수</a></li>
+    <li><a href="backprop.html">역전파 한 단계</a></li>
+    <li><a href="../index.html">실습 허브</a></li>
+  </ul>
+</main>
+<footer class="foot"><span>2026 인공지능 수학 전문과정 · PART3-A 기울기 원정대 실습. 기온 · 전력량 자료는 교육용 가상 자료입니다.</span></footer>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var fmt = Lab.fmt, esc = Lab.esc, $ = function (id) { return document.getElementById(id); };
+  var EX = [
+    { key: 'b28', tag: '교재 기본', title: '기준 28, k = 0.1, 100번', v: { base: 28, k: 0.1, n: 100, a0: 0, b0: 0, mode: 'ok' }, note: '시트 ② 기본값입니다. H = 6.553, 벽 2/H = 0.305, 조건수 약 3.7. 100번이면 최솟점 근처에 닿습니다.', src: '활동 3, <표 10> 둘째 줄' },
+    { key: 'raw', tag: '교재', title: '기온 그대로(기준 0): 조건수 약 228,000배', v: { base: 0, k: 0.1, n: 5, a0: 0, b0: 0, mode: 'ok' }, note: 'H = 1632.3, 작은 휨 0.0071. 벽이 0.0012로 좁아져 k = 0.1이면 5걸음 만에 손실이 약 10²⁴로 튑니다.', src: '활동 3, <표 10> 첫째 줄, 2장 나 4)' },
+    { key: 'raw001', tag: '교재', title: '기온 그대로, k = 0.001, 100번', v: { base: 0, k: 0.001, n: 100, a0: 0, b0: 0, mode: 'ok' }, note: '벽 안쪽이라 터지지는 않지만, 작은 휨 방향으로 거의 움직이지 못해 100번 뒤에도 손실이 7.41에 머뭅니다.', src: '활동 3 정답값' },
+    { key: 'c285', tag: '교재', title: '평균 28.5를 뺌(중심화)', v: { base: 28.5, k: 0.3, n: 100, a0: 0, b0: 0, mode: 'ok' }, note: '헤세 행렬의 대각선 밖 성분이 0이 되어 두 휨이 5.833과 2로 나뉩니다. 조건수 약 2.92, 벽 0.343.', src: '<표 10> 셋째 줄' },
+    { key: 'k3x', tag: '교재', title: '벽 근처: 기준 28에서 k = 0.31 / 0.32 / 0.35', v: { base: 28, k: 0.31, n: 100, a0: 0, b0: 0, mode: 'ok' }, cmp: [0.32, 0.35], note: '100번 뒤 손실: k = 0.3이면 0.090, 0.31이면 약 26,600, 0.32이면 약 60억, 0.35이면 약 10²⁴. 벽 0.305를 넘는 순간부터 터집니다.', src: '활동 3 정답값' },
+    { key: 'stA', tag: '교재', title: '학생 A: 부호를 반대로 갱신', v: { base: 28, k: 0.1, n: 10, a0: 0, b0: 0, mode: 'A' }, note: '빼야 할 것을 더해 손실이 매번 커집니다. 손실 곡선만 보고 학습률 과대와 어떻게 가를지 생각해 보세요(한쪽으로만 멀어짐).', src: '활동 3 · 활동 5 오류 진단' },
+    { key: 'stB', tag: '교재', title: '학생 B: ∂L/∂b에도 x를 곱함', v: { base: 28, k: 0.1, n: 100, a0: 0, b0: 0, mode: 'B' }, note: 'b의 기울기 자리에 a의 기울기를 써서, 손실이 0 근처까지 내려가지 못하고 엉뚱한 곳에 머뭅니다.', src: '활동 3 오류 진단' }
+  ];
+  var cmpK = [];
+  function pick(k) {
+    var e = EX.filter(function (x) { return x.key === k; })[0];
+    if (history.replaceState) history.replaceState(null, '', '#ex=' + k);
+    Object.keys(e.v).forEach(function (id) { $(id).value = e.v[id]; });
+    cmpK = e.cmp || [];
+    $('ex-note').innerHTML = '<b>' + esc(e.title) + '</b><br>' + esc(e.note) + '<br><span class="made">교재 연결: ' + esc(e.src) + '</span>';
+    run();
+  }
+  function run() {
+    var base = Lab.num($('base').value) || 0, k = Lab.num($('k').value), n = Math.max(1, Math.min(2000, Math.round(Lab.num($('n').value) || 1)));
+    var a0 = Lab.num($('a0').value) || 0, b0 = Lab.num($('b0').value) || 0, mode = $('mode').value;
+    var H = P3.hess2(base), best = P3.best2(base), rows = P3.gd2(a0, b0, k, n, base, mode), last = rows[rows.length - 1];
+    var kp = [['큰 휨 H', fmt(H.lmax, 3)], ['작은 휨', fmt(H.lmin, 4)], ['조건수 H ÷ 작은 휨', fmt(H.cond, H.cond > 1000 ? 0 : 2) + '배'], ['벽 2/H', fmt(H.wall, 4)], ['k ÷ 벽', fmt(k / H.wall, 2)],
+      [(rows.length - 1) + '번 뒤 손실', fmt(last.L, last.L < 1 ? 3 : 2)], ['최소 손실', fmt(best.L, 3)]];
+    $('hk').innerHTML = kp.map(function (x) { return '<div class="kpi"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+    var msg = k >= H.wall ? '학습률이 벽(2/H) 이상이라 큰 휨 방향으로 진동하며 멀어집니다.' : (k < H.wall * 0.05 ? '벽보다 훨씬 작은 학습률이라 터지지는 않지만, 작은 휨 방향으로 매우 느립니다.' : '학습률이 벽 안쪽입니다.');
+    if (mode !== 'ok') msg = mode === 'A' ? '부호가 반대라 손실이 커지는 쪽으로 갑니다.' : 'b의 기울기를 잘못 써서 최솟점이 아닌 곳으로 갑니다.';
+    $('hnote').innerHTML = '<div class="fb info" style="display:block">' + msg + ' 헤세 행렬 [[' + fmt(H.h11, 3) + ', ' + fmt(H.h12, 3) + '], [' + fmt(H.h12, 3) + ', ' + fmt(H.h22, 3) + ']]. 최솟점 a = ' + fmt(best.a, 3) + ', b = ' + fmt(best.b, 3) + '.</div>';
+    contour(base, rows, best, H);
+    // 손실 곡선 (비교 k 포함)
+    var series = [{ pts: rows.map(function (r) { return [r.t, Math.log10(Math.max(r.L, 1e-12))]; }), color: Lab.COLORS[0], label: 'k = ' + k, dots: n <= 30 }];
+    cmpK.forEach(function (kk, i) { var rr = P3.gd2(a0, b0, kk, n, base, mode); series.push({ pts: rr.map(function (r) { return [r.t, Math.log10(Math.max(r.L, 1e-12))]; }), color: Lab.COLORS[i + 1], label: 'k = ' + kk }); });
+    Lab.plot('lc', { series: series, xlabel: '걸음 t', ylabel: 'log₁₀ 손실', title: '걸음마다 손실(로그 눈금)', w: 460, h: 320 });
+    // <표 10>
+    $('t10').innerHTML = Lab.table(['입력 표현', '큰 휨 H', '작은 휨', '조건수', '벽 2/H'], [[0, '기온 그대로'], [28, '기온 − 28'], [28.5, '기온 − 28.5 (평균)']].map(function (q) {
+      var h = P3.hess2(q[0]); return [{ v: q[1], cls: 'w' + (Math.abs(q[0] - base) < 1e-9 ? ' top' : '') }, fmt(h.lmax, 3), fmt(h.lmin, 4), fmt(h.cond, h.cond > 1000 ? 0 : 2), fmt(h.wall, 4)];
+    })) + '<p class="made">교재 값: 1632.3 · 0.0071 · 약 228,000배 · 0.0012 / 6.553 · 1.780 · 약 3.7 · 0.305 / 5.833 · 2 · 약 2.92 · 0.343</p>';
+    var show = rows.length > 30 ? rows.slice(0, 15).concat([null], rows.slice(-8)) : rows;
+    $('tbl').innerHTML = Lab.table(['t', 'a', 'b', '손실', '∂L/∂a', '∂L/∂b' + (mode === 'B' ? ' (쓴 값)' : '')], show.map(function (r) {
+      if (!r) return [{ v: '⋮', cls: 'z' }, '', '', '', '', ''];
+      return [r.t, fmt(r.a, 3), fmt(r.b, 3), fmt(r.L, r.L < 1 ? 4 : 2), fmt(r.ga, 3), fmt(mode === 'B' ? r.gbUsed : r.gb, 3)];
+    }));
+  }
+  function contour(base, rows, best, H) {
+    // 창: 최솟점 중심, 길이 포함
+    var pts = rows.filter(function (r) { return isFinite(r.a) && isFinite(r.b) && Math.abs(r.a) < 1e3 && Math.abs(r.b) < 1e4; });
+    var as = pts.map(function (r) { return r.a; }).concat([best.a]), bs = pts.map(function (r) { return r.b; }).concat([best.b]);
+    var amin = Math.min.apply(null, as), amax = Math.max.apply(null, as), bmin = Math.min.apply(null, bs), bmax = Math.max.apply(null, bs);
+    var pa = Math.max((amax - amin) * 0.15, 1), pb = Math.max((bmax - bmin) * 0.15, 2);
+    amin -= pa; amax += pa; bmin -= pb; bmax += pb;
+    var W = 460, Hh = 340, L = 58, R = 12, T = 12, B = 44;
+    var X = function (a) { return L + (a - amin) / (amax - amin) * (W - L - R); }, Y = function (b) { return T + (1 - (b - bmin) / (bmax - bmin)) * (Hh - T - B); };
+    var o = ['<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="손실 등고선과 경사하강 길">'];
+    // 격자 칸 색칠(로그 손실)
+    var G = 46, cw = (W - L - R) / G, ch = (Hh - T - B) / G, vals = [], lo = Infinity, hi = -Infinity, i, j;
+    for (i = 0; i < G; i++) for (j = 0; j < G; j++) { var a = amin + (i + 0.5) / G * (amax - amin), b = bmax - (j + 0.5) / G * (bmax - bmin), v = Math.log10(P3.L2(a, b, base) - best.L + 1e-6); vals.push(v); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    for (i = 0; i < G; i++) for (j = 0; j < G; j++) {
+      var tt = (vals[i * G + j] - lo) / (hi - lo || 1), band = Math.floor(tt * 10) / 10, l = 96 - band * 40;
+      o.push('<rect x="' + (L + i * cw).toFixed(1) + '" y="' + (T + j * ch).toFixed(1) + '" width="' + (cw + 0.6).toFixed(1) + '" height="' + (ch + 0.6).toFixed(1) + '" fill="hsl(28,55%,' + l + '%)"/>');
+    }
+    var xt = Lab.nice(amin, amax, 4), yt = Lab.nice(bmin, bmax, 5);
+    xt.ticks.forEach(function (v) { if (v >= amin && v <= amax) o.push('<text x="' + X(v) + '" y="' + (Hh - B + 18) + '" text-anchor="middle">' + fmt(v, xt.step < 1 ? 1 : 0) + '</text>'); });
+    yt.ticks.forEach(function (v) { if (v >= bmin && v <= bmax) o.push('<text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + fmt(v, yt.step < 1 ? 1 : 0) + '</text>'); });
+    o.push('<path class="ax" d="M' + L + ' ' + T + 'V' + (Hh - B) + 'H' + (W - R) + '"/><text x="' + (W - R) + '" y="' + (Hh - 6) + '" text-anchor="end">a</text><text x="6" y="' + (T + 10) + '">b</text>');
+    var d = '', cut = false;
+    rows.forEach(function (r, k) {
+      if (!isFinite(r.a) || !isFinite(r.b) || r.a < amin || r.a > amax || r.b < bmin || r.b > bmax) { cut = true; return; }
+      d += (d ? 'L' : 'M') + X(r.a).toFixed(1) + ' ' + Y(r.b).toFixed(1);
+    });
+    o.push('<path d="' + d + '" fill="none" stroke="#1F5FA8" stroke-width="2"/>');
+    rows.slice(0, 60).forEach(function (r) { if (r.a >= amin && r.a <= amax && r.b >= bmin && r.b <= bmax) o.push('<circle cx="' + X(r.a).toFixed(1) + '" cy="' + Y(r.b).toFixed(1) + '" r="2.8" fill="#fff" stroke="#1F5FA8" stroke-width="1.5"/>'); });
+    o.push('<circle cx="' + X(best.a) + '" cy="' + Y(best.b) + '" r="6" fill="none" stroke="#B42318" stroke-width="2.5"/><text x="' + (X(best.a) + 9) + '" y="' + (Y(best.b) - 8) + '" style="fill:#B42318">최솟점</text>');
+    o.push('</svg>');
+    $('cont').innerHTML = '<div class="plot-box">' + o.join('') + '</div><p class="made">진한 칸일수록 손실이 큽니다(로그). 파란 선이 경사하강의 길' + (cut ? ', 화면 밖으로 나간 걸음은 생략' : '') + '입니다.</p>';
+  }
+  ['base', 'k', 'n', 'a0', 'b0', 'mode'].forEach(function (id) { $(id).addEventListener('input', function () { cmpK = []; run(); }); });
+  var key = (location.hash.match(/ex=(\w+)/) || [])[1] || 'b28';
+  if (!EX.some(function (e) { return e.key === key; })) key = 'b28';
+  Lab.examples('ex', EX, pick, key);
+  pick(key);
+});
+</script>
+</body>
+</html>

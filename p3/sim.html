@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경사하강 시뮬레이터 | PART3-A 기울기 원정대</title>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/lab.css">
+<script defer src="../assets/site.js"></script>
+<script defer src="../assets/lab.js"></script>
+<script defer src="calc.js"></script>
+</head>
+<body class="part3">
+<a class="skip" href="#main">본문 바로 가기</a>
+<header class="top"><div class="in">
+  <a class="home" href="../index.html">← 실습 허브</a>
+  <span class="tag">PART3-A 기울기 원정대</span>
+</div></header>
+<main id="main" class="lab-main">
+  <div class="lab-head">
+    <h1>경사하강 시뮬레이터</h1>
+    <p class="lead">시작점과 학습률 k를 바꾸며 갱신표와 그래프를 봅니다. 갱신은 a ← a − k·L′(a)이고, 학습률은 교재처럼 k로 씁니다.</p>
+  </div>
+  <div class="link-box">
+    <b>교재와 이어지는 곳</b>
+    <ul>
+      <li>PART3-A 활동 1(1차시) 세 장면과 원정대 카드, 활동 2(2차시) 빼기의 까닭과 학습률의 벽, 활동 5(5차시) 틀린 갱신표 진단</li>
+      <li>PART3-A 2장 나 3) 공비 1 − kL″과 <표 8> · <표 9>(이차함수 f(u) = cu²), 5) 절댓값 손실과 제곱 손실 [그림 4], 6) 시작점과 볼록성 [그림 5], 4장 <표 20></li>
+      <li>실습B 엑셀 시트 ①(학습률 F7, 처음 a F8)과 같은 계산입니다.</li>
+    </ul>
+  </div>
+
+  <section class="card" aria-labelledby="h-ex">
+    <h2 id="h-ex">1. 예시 고르기</h2>
+    <div id="ex"></div>
+    <p class="ex-note" id="ex-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-ctl">
+    <h2 id="h-ctl">2. 직접 바꾸기</h2>
+    <div class="ctl-grid">
+      <label>손실함수<select id="m">
+        <option value="lin">y = ax, 시트 ① 자료 L(a)</option>
+        <option value="quad">이차함수 f(u) = cu²</option>
+        <option value="abs">점 네 개, 절댓값 손실 M(a)</option>
+        <option value="sq">점 네 개, 제곱 손실 L(a)</option>
+        <option value="quart">비볼록 f(a) = a⁴ − 2a² + 0.5a</option>
+        <option value="cubic">삼차 g(u) = u³ − 3u</option>
+        <option value="two">두 층 모델(시트 ④), 처음 b₁</option>
+      </select></label>
+      <label><span id="u0-l">시작점 a₀</span><input type="number" id="u0" step="0.1" value="0"></label>
+      <label>학습률 k<input type="number" id="k" step="0.01" value="0.05" min="0"></label>
+      <label>갱신 횟수<input type="number" id="n" step="1" value="11" min="1" max="1000"></label>
+      <label id="c-wrap" hidden>계수 c<input type="number" id="c" step="0.1" value="0.5"></label>
+      <label>갱신식<select id="sg"><option value="1">a − k·L′ (바른 갱신)</option><option value="-1">a + k·L′ (부호 반대)</option></select></label>
+    </div>
+    <div class="row"><input type="range" id="kr" min="0" max="0.4" step="0.005" value="0.05" aria-label="학습률 k 슬라이더"><span class="made">k 슬라이더(0~0.4)</span></div>
+    <p class="made" id="cmp-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-out">
+    <h2 id="h-out">3. 결과</h2>
+    <div class="kpis" id="kpis"></div>
+    <div id="verdict"></div>
+    <h3 id="g1-h">손실 그래프 위의 길</h3>
+    <div id="g1"></div>
+    <div class="grid2"><div><h3>걸음마다 위치</h3><div id="g2"></div></div><div><h3>걸음마다 손실</h3><div id="g3"></div></div></div>
+    <h3>갱신표 (첫 번째 줄)</h3>
+    <div id="tbl"></div>
+    <div class="q-box"><b>생각해 볼 질문</b>진동하면서 다가가는 학습률(공비가 −1과 0 사이)을 실패로 읽는 친구에게, 손실 곡선만으로 발산과 어떻게 가르라고 할까요? 학습률은 그대로인데 걸음은 왜 점점 작아질까요?</div>
+  </section>
+
+  <ul class="lab-nav" aria-label="PART3-A 실습 페이지">
+    <li><a href="index.html">일곱 단계 실습실</a></li>
+    <li><a href="sim.html" aria-current="page">경사하강 시뮬레이터</a></li>
+    <li><a href="two.html">두 매개변수와 조건수</a></li>
+    <li><a href="backprop.html">역전파 한 단계</a></li>
+    <li><a href="../index.html">실습 허브</a></li>
+  </ul>
+</main>
+<footer class="foot"><span>2026 인공지능 수학 전문과정 · PART3-A 기울기 원정대 실습. 기온 · 전력량 자료와 점 네 개는 교육용 가상 자료입니다.</span></footer>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var fmt = Lab.fmt, esc = Lab.esc, $ = function (id) { return document.getElementById(id); };
+  var MODELS = {
+    lin: { name: 'y = ax, L(a)', v: 'a', f: function (a) { return P3.L1(a); }, df: function (a) { return P3.dL1(a); }, d2: function () { return P3.d2L1(); }, best: function () { return P3.best1().a; } },
+    quad: { name: 'f(u) = cu²', v: 'u', f: null, df: null, d2: function (c) { return 2 * c; }, best: function () { return 0; } },
+    abs: { name: '절댓값 손실 M(a)', v: 'a', f: P3.absM, df: P3.absDM, best: function () { return 2; } },
+    sq: { name: '제곱 손실 L(a), 점 네 개', v: 'a', f: P3.sqQ, df: P3.sqDQ, d2: function () { return P3.sqD2(); }, best: function () { return 1.6; } },
+    quart: { name: 'f(a) = a⁴ − 2a² + 0.5a', v: 'a', f: P3.quart, df: P3.dQuart },
+    cubic: { name: 'g(u) = u³ − 3u', v: 'u', f: P3.cubic, df: P3.dCubic },
+    two: { name: '두 층 모델', v: 'b₁' }
+  };
+  // 예시: 첫 줄은 칸에 들어가고, 나머지 줄은 비교로 겹쳐 그린다
+  var EX = [
+    { key: 'card', tag: '교재 기본', title: '원정대 카드의 길: a₀ = 0, k = 0.05, 11걸음', runs: [{ m: 'lin', u0: 0, k: 0.05 }], n: 11, note: '활동 1 결과: 11걸음 만에 a = 3.509(카드는 셋째 자리 반올림으로 이어 계산해 끝자리가 조금 다를 수 있음). 걸음 폭 1.128 → 0.771 → 0.527 → …', src: '활동 1 · [그림 7] · 활동지 1 문항 2' },
+    { key: 's1', tag: '교재', title: '세 장면 ① 학습률만 바꿈: 0.05 / 0.2 / 0.35', runs: [{ m: 'lin', u0: 0, k: 0.05 }, { m: 'lin', u0: 0, k: 0.2 }, { m: 'lin', u0: 0, k: 0.35 }], n: 5, note: '0.05와 0.2는 같은 곳(3.563)에 다가가고 0.35만 멀어집니다. 5걸음 뒤 a: 3.032 · 3.568 · 13.062.', src: '활동 1 [그림 10] 장면 ①, <표 8>' },
+    { key: 's2', tag: '교재', title: '세 장면 ② 손실함수만 바꿈: 절댓값 / 제곱', runs: [{ m: 'abs', u0: 0.5, k: 0.05 }, { m: 'sq', u0: 0.5, k: 0.05 }], n: 80, note: '같은 k = 0.05, 시작 0.5. 절댓값은 2 근처에서 1.95~2.025를 오가고 제곱은 1.6에 다가갑니다. 도착점이 2와 1.6으로 바뀝니다.', src: '활동 1 [그림 10] 장면 ②, 2장 나 5) [그림 4], 카드 5' },
+    { key: 's3', tag: '교재', title: '세 장면 ③ 시작점만 바꿈: 두 층 모델 b₁ = 0.5 / −2', runs: [{ m: 'two', u0: 0.5, k: 0.02 }, { m: 'two', u0: -2, k: 0.02 }], n: 150, note: 'b₁ = 0.5이면 22번째에 손실 0.037, b₁ = −2이면 모든 z가 음수(죽은 뉴런)라 150번 뒤에도 11.47에 머뭅니다.', src: '활동 1 [그림 10] 장면 ③, [그림 5] 오른쪽, 카드 4, 시트 ④' },
+    { key: 'lr3', tag: '교재', title: '학습률 과소 · 적정 · 과대: 0.01 / 3/19 / 0.35', runs: [{ m: 'lin', u0: 0, k: 0.01 }, { m: 'lin', u0: 0, k: 3 / 19 }, { m: 'lin', u0: 0, k: 0.35 }], n: 10, note: '과소(0.01)는 공비 0.937로 아주 느리게, 적정(3/19)은 공비 0으로 한 걸음에 3.563, 과대(0.35)는 공비 −1.217로 양쪽을 오가며 멀어집니다.', src: '2장 나 3) <표 8>, 활동 2 벽 찾기' },
+    { key: 'wall', tag: '교재', title: '벽 근처: k = 0.3 / 6/19 / 0.32', runs: [{ m: 'lin', u0: 0, k: 0.3 }, { m: 'lin', u0: 0, k: 6 / 19 }, { m: 'lin', u0: 0, k: 0.32 }], n: 30, note: 'k = 6/19이면 공비 −1, 0과 7.126을 영원히 오갑니다. k = 0.32는 첫 갱신에서 132.84 → 135.01, 30번 뒤 287.64입니다.', src: '활동 2 정답값, <표 8>' },
+    { key: 'task', tag: '교재', title: '평가 과제 표 가 · 나: 부호 반대 / 학습률 과대', runs: [{ m: 'lin', u0: 0, k: 0.05, sg: -1 }, { m: 'lin', u0: 0, k: 0.35 }, { m: 'lin', u0: 0, k: 0.05 }], n: 3, note: '가: 0 → −1.128 → −2.614 → −4.570 (한쪽으로만 멀어짐), 나: 0 → 7.898 → −1.711 → 9.980 (양쪽을 오가며 멀어짐). 셋째 줄은 고친 갱신(132.84 → 111.41 → 101.40 → 96.73).', src: '활동 5, 4장 <표 20> · [그림 9], 활동지 5' },
+    { key: 'quad', tag: '교재', title: 'f(u) = cu², c = 0.5, u₀ = 1: k = 0.5 / 1 / 1.5 / 2 / 2.2', runs: [{ m: 'quad', u0: 1, k: 0.5, c: 0.5 }, { m: 'quad', u0: 1, k: 1, c: 0.5 }, { m: 'quad', u0: 1, k: 1.5, c: 0.5 }, { m: 'quad', u0: 1, k: 2, c: 0.5 }, { m: 'quad', u0: 1, k: 2.2, c: 0.5 }], n: 3, note: '공비 1 − 2ck가 0.5 · 0 · −0.5 · −1 · −1.2입니다. 수렴 조건은 0 < k < 1/c = 2/f″.', src: '2장 나 3) <표 9>' },
+    { key: 'quart', tag: '새 예시', title: '비볼록 사차: 시작 −0.1 / 0.2', runs: [{ m: 'quart', u0: -0.1, k: 0.05 }, { m: 'quart', u0: 0.2, k: 0.05 }], n: 500, note: '0.3밖에 떨어지지 않은 두 시작점이 −1.0575와 0.9304라는 서로 다른 골짜기에 도착합니다. 능선은 0.1271입니다.', src: '2장 나 6) [그림 5] 왼쪽, 카드 4(집필자 보충 예)' },
+    { key: 'cubic', tag: '새 예시', title: '삼차 g(u) = u³ − 3u: 시작 −0.9 / −1.1', runs: [{ m: 'cubic', u0: -0.9, k: 0.1 }, { m: 'cubic', u0: -1.1, k: 0.1 }], n: 60, note: '−0.9는 극소 1에 도착하지만 −1.1은 극대 −1을 넘어 끝없이 내려갑니다. 작은 기울기가 최솟값을 보장하지 않는 예입니다.', src: '2장 나 6)' }
+  ];
+  var cur = EX[0], compare = [];
+  function setCtl(run, n) {
+    $('m').value = run.m; $('u0').value = run.u0; $('k').value = +run.k.toFixed(6); $('kr').value = run.k; $('n').value = n; $('sg').value = run.sg || 1; if (run.c) $('c').value = run.c;
+  }
+  function pick(k) {
+    cur = EX.filter(function (e) { return e.key === k; })[0];
+    if (history.replaceState) history.replaceState(null, '', '#ex=' + k);
+    $('ex-note').innerHTML = '<b>' + esc(cur.title) + '</b><br>' + esc(cur.note) + '<br><span class="made">교재 연결: ' + esc(cur.src) + '</span>';
+    setCtl(cur.runs[0], cur.n); compare = cur.runs.slice(1); run();
+  }
+  function fns(run) {
+    var M = MODELS[run.m];
+    if (run.m === 'quad') return { f: P3.quadF(run.c), df: P3.quadDF(run.c), d2: 2 * run.c, best: 0 };
+    return { f: M.f, df: M.df, d2: M.d2 ? M.d2() : null, best: M.best ? M.best() : null };
+  }
+  function simulate(run, n) {
+    if (run.m === 'two') {
+      var rows = P3.train({ w1: 0.5, b1: run.u0, w2: 0.5, b2: 0.5 }, run.k, n, 1);
+      return rows.map(function (r) { return { t: r.t, a: r.p.b1, L: r.L, g: r.g.b1, next: r.p.b1 - run.k * r.g.b1, p: r.p }; });
+    }
+    var F = fns(run);
+    return P3.gdFn(F.f, F.df, run.u0, run.k, n, run.sg || 1);
+  }
+  function ctlRun() { return { m: $('m').value, u0: Lab.num($('u0').value), k: Lab.num($('k').value), sg: Number($('sg').value), c: Lab.num($('c').value) }; }
+  function label(r) { return (MODELS[r.m].v) + '₀ = ' + fmt(r.u0, 2) + ', k = ' + (Math.abs(r.k - 3 / 19) < 1e-9 ? '3/19' : Math.abs(r.k - 6 / 19) < 1e-9 ? '6/19' : fmt(r.k, 3).replace(/0+$/, '').replace(/\.$/, '')) + (r.sg === -1 ? ' (부호 반대)' : '') + (r.m === 'quad' ? ', c = ' + r.c : '') + (compare.length && r.m !== compare[0].m && (r.m === 'abs' || r.m === 'sq') ? ' · ' + MODELS[r.m].name : ''); }
+
+  function run() {
+    var r0 = ctlRun(), n = Math.max(1, Math.min(1000, Math.round(Lab.num($('n').value) || 1)));
+    $('c-wrap').hidden = r0.m !== 'quad';
+    $('u0-l').textContent = r0.m === 'two' ? '처음 b₁' : '시작점 ' + MODELS[r0.m].v + '₀';
+    $('sg').disabled = r0.m === 'two';
+    var runs = [r0].concat(compare), res = runs.map(function (r) { return simulate(r, n); });
+    $('cmp-note').innerHTML = compare.length ? '비교로 겹쳐 그린 줄 ' + compare.length + '개 (예시를 다시 누르면 처음 값으로). <button type="button" class="btn ghost" id="clr" style="padding:2px 10px;font-size:.85rem">비교 지우기</button>' : '';
+    var clr = $('clr'); if (clr) clr.addEventListener('click', function () { compare = []; run(); });
+    var F = r0.m === 'two' ? null : fns(r0), rows = res[0], last = rows[rows.length - 1], v = MODELS[r0.m].v;
+    var kp = [];
+    if (F && F.d2) {
+      var ratio = r0.sg === -1 ? 1 + r0.k * F.d2 : 1 - r0.k * F.d2;
+      var hn = r0.m === 'quad' ? 'f″' : 'L″';
+      kp.push(['휨 ' + (r0.m === 'quad' ? 'f″ = 2c' : 'L″'), fmt(F.d2, 3)], ['공비 ' + (r0.sg === -1 ? '1 + k' + hn : '1 − k' + hn), fmt(ratio, 3)], ['학습률의 벽 2/' + hn, fmt(2 / F.d2, 3)]);
+    }
+    kp.push([n + '번 뒤 ' + v, fmt(last.a, 3)], [n + '번 뒤 손실', fmt(last.L, last.L < 1 ? 4 : 2)]);
+    if (F && F.best !== null && F.best !== undefined) kp.push(['최솟점', fmt(F.best, 3)]);
+    $('kpis').innerHTML = kp.map(function (x) { return '<div class="kpi"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>'; }).join('');
+    var vd = '';
+    if (F && F.d2) {
+      var q = r0.sg === -1 ? 1 + r0.k * F.d2 : 1 - r0.k * F.d2, t;
+      if (Math.abs(q) < 1e-9) t = '공비가 0이라 한 걸음에 최솟점에 도착합니다.';
+      else if (q > 0 && q < 1) t = '공비가 0과 1 사이라 한쪽에서 다가갑니다.';
+      else if (q < 0 && q > -1) t = '공비가 −1과 0 사이라 최솟점 양쪽을 오가며 다가갑니다. 손실은 줄어듭니다.';
+      else if (Math.abs(q + 1) < 1e-9) t = '공비가 −1이라 같은 폭으로 영원히 오갑니다(경계).';
+      else if (q < -1) t = '공비의 절댓값이 1보다 커서 양쪽을 오가며 멀어집니다(학습률 과대).';
+      else t = '공비가 1보다 커서 한쪽으로만 멀어집니다' + (r0.sg === -1 ? '(부호 오류).' : '.');
+      vd = '<div class="fb info" style="display:block">' + t + ' 최솟점까지의 거리가 매번 ' + fmt(q, 3) + '배가 됩니다.</div>';
+    } else if (r0.m === 'abs') vd = '<div class="fb info" style="display:block">절댓값 손실은 꺾은선이라 기울기의 크기가 줄지 않습니다. 고정 학습률로는 2 근처에서 일정한 폭으로 오갑니다(꺾인 점의 좌우 기울기 −0.5와 1.5).</div>';
+    else if (r0.m === 'two') { var z = P3.zList(rows[0].p); vd = '<div class="fb info" style="display:block">처음 z = w₁x + b₁의 값: ' + z.map(function (x) { return fmt(x, 2); }).join(', ') + (z.every(function (x) { return x < 0; }) ? ' → 모두 음수라 ReLU가 모두 꺼지고 w₁ · b₁ · w₂의 손실 기울기가 0입니다(죽은 뉴런).' : '') + '</div>'; }
+    $('verdict').innerHTML = vd;
+    var col = Lab.COLORS;
+    // 1. 손실 그래프 위의 길
+    if (r0.m === 'two') { $('g1').innerHTML = '<p class="made">두 층 모델은 매개변수가 4개라 손실 곡선 대신 걸음마다의 손실을 봅니다.</p>'; $('g1-h').hidden = true; }
+    else {
+      $('g1-h').hidden = false;
+      var xs = []; runs.forEach(function (r, i) { if (r.m === 'two') return; res[i].forEach(function (p) { if (isFinite(p.a) && Math.abs(p.a) < 50) xs.push(p.a); }); });
+      if (F.best !== null && F.best !== undefined) xs.push(F.best);
+      var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs), pad = Math.max(0.5, (hi - lo) * 0.12); lo -= pad; hi += pad;
+      if (r0.m === 'cubic') { lo = Math.max(lo, -3); hi = Math.min(hi, 2.5); }
+      var curve = [], fmin = Infinity, fmax = -Infinity;
+      for (var i = 0; i <= 200; i++) { var x = lo + (hi - lo) * i / 200, y = F.f(x); curve.push([x, y]); fmin = Math.min(fmin, y); fmax = Math.max(fmax, y); }
+      var series = [{ pts: curve, color: '#9AA1AD', width: 2 }];
+      runs.forEach(function (r, i) { if (r.m === 'two') return; var Fi = fns(r); series.push({ pts: res[i].map(function (p) { return [p.a, Fi.f(p.a)]; }), color: col[i % col.length], width: 1.8, dots: res[i].length < 120, label: label(r) }); });
+      Lab.plot('g1', { x: [lo, hi], y: [fmin - (fmax - fmin) * 0.05, fmax + (fmax - fmin) * 0.05], series: series, xlabel: v, ylabel: '손실', title: '손실 그래프 위의 길', vlines: F.best !== null && F.best !== undefined ? [{ x: F.best, color: '#124C80', label: '최솟점 ' + fmt(F.best, 3) }] : [] });
+    }
+    // 2 · 3. 걸음마다
+    var aS = runs.map(function (r, i) { return { pts: res[i].map(function (p) { return [p.t, Math.max(-60, Math.min(60, p.a))]; }), color: col[i % col.length], dots: n <= 40, label: label(r) }; });
+    Lab.plot('g2', { series: aS, xlabel: '걸음 t', ylabel: v, title: '걸음마다 위치', w: 460, h: 300 });
+    var Lmax = 0, Lmin = Infinity; res.forEach(function (rr) { rr.forEach(function (p) { if (isFinite(p.L)) { Lmin = Math.min(Lmin, p.L); Lmax = Math.max(Lmax, p.L); } }); });
+    var L0max = Math.max.apply(null, res.map(function (rr) { return rr[0].L; }));
+    var yTop = Math.min(Lmax, Math.max(L0max * 3, 1e-9)), yBot = Math.max(Math.min(0, Lmin), -Math.max(5, 3 * Math.abs(L0max)));
+    if (!(yTop > yBot)) yTop = yBot + 1;
+    Lab.plot('g3', { series: runs.map(function (r, i) { return { pts: res[i].map(function (p) { return [p.t, p.L]; }), color: col[i % col.length], dots: n <= 40, label: label(r) }; }), y: [yBot, yTop + (yTop - yBot) * 0.05], xlabel: '걸음 t', ylabel: '손실', title: '걸음마다 손실', w: 460, h: 300 });
+    // 갱신표
+    var show = rows.length > 40 ? rows.slice(0, 20).concat([null], rows.slice(-10)) : rows;
+    $('tbl').innerHTML = Lab.table(['t', v, '손실', '손실 기울기', 'k × 기울기', '다음 ' + v], show.map(function (p) {
+      if (!p) return [{ v: '⋮', cls: 'z' }, '', '', '', '', ''];
+      return [p.t, fmt(p.a, 3), fmt(p.L, p.L < 1 ? 4 : 2), fmt(p.g, 3), fmt(r0.k * p.g, 3), fmt(p.next, 3)];
+    })) + (r0.m === 'two' ? '<p class="made">두 층 모델은 b₁과 ∂L/∂b₁만 보입니다. 네 매개변수가 함께 갱신됩니다.</p>' : '');
+  }
+  ['m', 'u0', 'k', 'n', 'c', 'sg'].forEach(function (id) { $(id).addEventListener('input', function () { if (id === 'k') $('kr').value = $('k').value; if (id === 'm') compare = []; run(); }); });
+  $('kr').addEventListener('input', function () { $('k').value = $('kr').value; run(); });
+  var key = (location.hash.match(/ex=(\w+)/) || [])[1] || 'card';
+  if (!EX.some(function (e) { return e.key === key; })) key = 'card';
+  Lab.examples('ex', EX, pick, key);
+  pick(key);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 3 기울기 원정대 단계별 실습 | 2026 인공지능 수학 전문과정</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../lib/katex/katex.min.js"></script>
+<script defer src="../lib/katex/auto-render.min.js"></script>
+<script defer src="../assets/site.js"></script>
+<script defer src="calc.js"></script>
+<style>
+  .activity { margin: 0 0 1.25rem; }
+  .readout { margin: .6rem 0; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: 8px; font-variant-numeric: tabular-nums; }
+  .plot { width: 100%; max-width: 640px; }
+  .plot text { font-family: var(--font); fill: var(--ink); font-size: 14px; }
+  .plot .axis { fill: none; stroke: #59616c; }
+  .plot .gridline { stroke: #d1d5db; }
+  .plot .route { fill: none; stroke: #a84908; stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; }
+  .plot .point { fill: #fff; stroke: #a84908; stroke-width: 1.8; }
+  .plot .end { fill: #a84908; stroke: #fff; stroke-width: 1.5; }
+  .plot .best { stroke: #124c80; stroke-width: 2.6; }
+  .graph .idle { fill: #f3f4f6; stroke: #737b85; }
+  .graph .active { fill: #e8f0fa; stroke: #1f5fa8; stroke-width: 2; }
+  .graph .back { fill: #fbefe5; stroke: #a84908; stroke-width: 2.5; stroke-dasharray: 4 2; }
+  .graph text { font-size: 16px; text-anchor: middle; }
+  .graph .value { font-size: 13px; }
+  .scroll-table { min-width: 30rem !important; }
+  .rubric { min-width: 43rem !important; }
+  .tbl-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .answer { width: 8rem; max-width: 100%; }
+  .choice { max-width: 100%; }
+  .control { display: block; margin: .45rem 0 .2rem; }
+  .legend { display: inline-block; width: 1.1em; height: .8em; margin: 0 .15em; border: 1px solid #56616c; vertical-align: middle; }
+  .step p.src { margin-top: .85rem; }
+  #s1-card { display: grid; align-content: end; min-height: 10.5rem; max-width: 22rem; margin: 0; padding: .8rem; border: 1px solid var(--line); border-radius: 8px; background: #35251f url("../img/hf_card_a.png") center / cover; }
+  #s1-card-text { padding: .65rem .8rem; border-radius: 6px; color: #fff; background: #302119; font-variant-numeric: tabular-nums; }
+  #s1-card-text p { margin: .15rem 0; }
+  #s1-card.trap #s1-card-text { border: 2px solid #ffbb8c; }
+  @media (max-width: 420px) {
+    .top .in { gap: 6px 10px; padding: 7px 12px; }
+    .top .bar { flex-basis: 80px; min-width: 72px; }
+    .top .pct { min-width: 0; }
+    .pager .btn { min-width: 0; }
+    .card { padding: 14px; }
+    .plot text { font-size: 17px; }
+    .graph .value { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .part3 *, .part3 *::before, .part3 *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body class="part3">
+<header class="top"><div class="in">
+  <a class="home" href="../index.html">← 실습 허브</a>
+  <span class="tag">Part 3 기울기 원정대</span>
+  <div class="bar" aria-hidden="true"><i></i></div><span class="pct"></span>
+  <button type="button" class="btn ghost" id="reset-progress" style="padding:4px 10px;font-size:.85rem">처음부터</button>
+</div></header>
+<div class="wrap">
+  <nav class="steps-nav" aria-label="실습 단계"><ol></ol></nav>
+  <main id="main">
+    <section class="step" data-title="원정대 카드">
+      <div class="card">
+        <div class="step-head"><div class="kicker">1단계 · 약 15분 · 활동 1</div><h2>카드를 뒤집어 골짜기 찾기</h2></div>
+        <p class="goal">발밑의 손실 기울기로 다음 위치를 정합니다. 골짜기 바닥에 가까워질수록 걸음은 어떻게 달라지나요?</p>
+        <span class="phase try">해 보기</span>
+        <div class="activity">
+          <p>카드를 뒤집어 손실 기울기를 읽으세요. $a_{\text{다음}}=a-0.05L'(a)$로 다음 위치를 구해 소수 셋째 자리까지 적으세요. $|L'(a)|&lt;0.4$이면 그 자리에서 멈춥니다.</p>
+          <figure>
+            <div id="s1-card"><div id="s1-card-text" aria-live="polite"></div></div>
+            <figcaption>생성형 AI(Higgsfield)가 만든 배경 그림을 집필자가 편집했습니다.</figcaption>
+          </figure>
+          <div class="row">
+            <button class="btn ghost" type="button" id="s1-flip" aria-pressed="false">뒤집어 기울기 보기</button>
+            <button class="btn ghost" type="button" id="s1-restart">출발 카드로</button>
+          </div>
+          <form class="row" id="s1-move">
+            <label for="s1-next">다음 위치 <i>a</i></label>
+            <input class="answer" id="s1-next" type="text" inputmode="decimal" autocomplete="off">
+            <button class="btn" id="s1-step" type="submit">한 걸음</button>
+            <button class="btn ghost" id="s1-stop" type="button">여기서 멈추기</button>
+          </form>
+          <div class="fb" id="s1-play-fb" role="status" aria-live="polite"></div>
+          <details>
+            <summary>지나온 카드 기록</summary>
+            <div class="tbl-wrap" tabindex="0" role="region" aria-label="지나온 카드 표">
+              <table class="t"><thead><tr><th scope="col">걸음</th><th scope="col">위치 <i>a</i></th><th scope="col">손실 기울기</th></tr></thead><tbody id="s1-log"></tbody></table>
+            </div>
+          </details>
+        </div>
+        <span class="phase check">확인</span>
+        <div class="activity">
+          <p>멈춤 조건을 만족하는 카드에 도착하면 둘째 카드의 손실 기울기를 적으세요.</p>
+          <form class="row" id="s1-check">
+            <label for="s1-answer">둘째 카드의 손실 기울기</label>
+            <input class="answer" id="s1-answer" type="text" inputmode="decimal" autocomplete="off">
+            <button class="btn" type="submit">확인</button>
+          </form>
+          <div class="fb" id="s1-fb" role="status" aria-live="polite"></div>
+        </div>
+        <span class="phase design">설계 질문</span>
+        <label class="control" for="s1-design">걸음이 작아지는 까닭을 묻는다면 어느 두 카드를 고르겠습니까? 학생이 두 카드에서 무엇을 견주면 좋을까요?</label>
+        <textarea id="s1-design" data-save="p3-s1-q1"></textarea>
+        <p class="src">근거　PART3-A 활동 1(세 장면 · 원정대 카드) · [그림 10] · <표 15></p>
+      </div>
+    </section>
+
+    <section class="step" data-title="학습률의 벽">
+      <div class="card">
+        <div class="step-head"><div class="kicker">2단계 · 약 10분 · 활동 2</div><h2>한 걸음을 얼마나 크게 내디딜까?</h2></div>
+        <p class="goal">$y=ax$의 손실 곡선에서 학습률을 바꾸며 최솟점에 다가가는 조건을 찾습니다.</p>
+        <span class="phase try">해 보기</span>
+        <div class="activity">
+          <p>$a=0$에서 시작합니다. <i>k</i>를 0.05, 0.30, 0.32로 바꿔 보세요. 최솟점 양쪽을 오갈 때 걸음이 작아지나요, 커지나요?</p>
+          <label class="control" for="s2-k">학습률 <i>k</i> <output id="s2-k-value" for="s2-k"></output></label>
+          <input id="s2-k" type="range" min="0.01" max="0.40" step="0.01" value="0.05">
+          <figure>
+            <svg id="s2-plot" class="plot" viewBox="0 0 480 280" role="img" aria-label="손실 곡선과 학습률에 따른 갱신 위치"></svg>
+            <figcaption>곡선은 손실 $L(a)$를 나타냅니다. ×는 최솟점입니다. 출발점부터 여덟 번째 걸음까지 위치를 점으로 표시해 이었습니다. 경로가 축 범위를 벗어나면 범위 안쪽만 표시합니다.</figcaption>
+          </figure>
+          <p id="s2-data" class="readout"></p>
+          <p>한 번 갱신할 때 최솟점까지의 부호 있는 거리는 $1-kL''$배가 됩니다. 이 배수의 절댓값이 1보다 작으면 거리가 줄어듭니다.</p>
+        </div>
+        <span class="phase check">확인</span>
+        <div class="activity">
+          <form class="row" id="s2-check">
+            <label for="s2-wall">학습률의 벽 $2/L''$ (소수 셋째 자리)</label>
+            <input class="answer" id="s2-wall" type="text" inputmode="decimal" autocomplete="off">
+            <label for="s2-case"><i>k</i>가 0.32일 때</label>
+            <select class="choice" id="s2-case">
+              <option value="">움직임 고르기</option>
+              <option value="one">한쪽에서 최솟점에 다가간다</option>
+              <option value="near">양쪽을 오가며 최솟점에 다가간다</option>
+              <option value="away">양쪽을 오가며 최솟점에서 멀어진다</option>
+            </select>
+            <button class="btn" type="submit">확인</button>
+          </form>
+          <div class="fb" id="s2-fb" role="status" aria-live="polite"></div>
+        </div>
+        <span class="phase design">설계 질문</span>
+        <label class="control" for="s2-design">학습률의 벽을 식으로 알려 주기 전에 학생에게 어떤 <i>k</i>로 실험하게 하겠습니까? 무엇을 기록하게 할까요?</label>
+        <textarea id="s2-design" data-save="p3-s2-q1"></textarea>
+        <p class="src">근거　PART3-A 활동 2 · 2장 나 3) <표 8> · 실습B 시트 ①</p>
+      </div>
+    </section>
+
+    <section class="step" data-title="두 방향의 골짜기">
+      <div class="card">
+        <div class="step-head"><div class="kicker">3단계 · 약 10분 · 활동 3</div><h2>기준 온도를 바꾸면 골짜기는 어떻게 달라질까?</h2></div>
+        <p class="goal">$y=ax+b$에서 두 손실 기울기로 <i>a</i>와 <i>b</i>를 함께 갱신합니다. 기준 온도를 바꿔 경로를 견줍니다.</p>
+        <span class="phase try">해 보기</span>
+        <div class="activity">
+          <p>같은 기온과 냉방 전력량 여섯 쌍을 씁니다. <i>x</i>는 기온에서 기준 온도를 뺀 값입니다. 한 걸음의 두 기울기는 모두 그 걸음이 시작되는 $(a,b)$에서 구합니다.</p>
+          <div class="row">
+            <label for="s3-base">기준 온도</label>
+            <select id="s3-base"><option value="28">28 °C</option><option value="0">0 °C</option></select>
+            <label for="s3-k">학습률 <i>k</i></label>
+            <select id="s3-k">
+              <option value="0.001">0.001</option>
+              <option value="0.1" selected>0.1</option>
+              <option value="0.3">0.3</option>
+              <option value="0.31">0.31</option>
+              <option value="0.35">0.35</option>
+            </select>
+          </div>
+          <label class="control" for="s3-t">표시할 갱신 횟수 <output id="s3-t-value" for="s3-t"></output></label>
+          <input id="s3-t" type="range" min="0" max="100" step="1" value="12">
+          <div class="row">
+            <button class="btn ghost" id="s3-first" type="button">첫 갱신</button>
+            <button class="btn ghost" id="s3-five" type="button">5번 뒤</button>
+            <button class="btn ghost" id="s3-last" type="button">100번 뒤</button>
+          </div>
+          <figure>
+            <svg id="s3-plot" class="plot" viewBox="0 0 480 280" role="img" aria-label="두 매개변수의 손실 지형과 동시 갱신 경로"></svg>
+            <figcaption><span class="legend" style="background:#24435b" aria-hidden="true"></span> 손실이 낮은 쪽　<span class="legend" style="background:#f5f7f9" aria-hidden="true"></span> 손실이 높은 쪽. ×는 최솟점입니다. 주황선은 출발점부터 선택한 갱신 횟수까지의 경로입니다. 기준 온도에 따라 축 범위가 바뀝니다.</figcaption>
+          </figure>
+          <p id="s3-data" class="readout"></p>
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="한 걸음의 동시 갱신 표">
+            <table class="t scroll-table">
+              <caption id="s3-caption">한 걸음의 두 기울기</caption>
+              <thead><tr><th scope="col">옛 <i>a</i></th><th scope="col">옛 <i>b</i></th><th scope="col">∂L/∂a</th><th scope="col">∂L/∂b</th><th scope="col">새 <i>a</i></th><th scope="col">새 <i>b</i></th></tr></thead>
+              <tbody id="s3-update"></tbody>
+            </table>
+          </div>
+          <p>28 °C와 0 °C에서 <i>k</i>를 0.1로 두고 5번 뒤를 견주어 보세요. 0 °C에서 <i>k</i>를 0.001로 낮추면 처음 몇 걸음은 어떻게 움직이나요? 100번 뒤의 손실도 확인하세요.</p>
+        </div>
+        <span class="phase check">확인</span>
+        <div class="activity">
+          <form class="row" id="s3-check">
+            <label for="s3-old">새 <i>b</i>를 구할 때 ∂L/∂b 계산에 쓰는 <i>a</i>와 <i>b</i>는 무엇인가요?</label>
+            <select class="choice" id="s3-old">
+              <option value="">값 고르기</option>
+              <option value="old">옛 a와 옛 b</option>
+              <option value="new">새 a와 옛 b</option>
+            </select>
+            <label for="s3-limit">학습률의 벽이 더 낮은 기준 온도</label>
+            <select id="s3-limit">
+              <option value="">온도 고르기</option>
+              <option value="28">28 °C</option><option value="0">0 °C</option>
+            </select>
+            <button class="btn" type="submit">확인</button>
+          </form>
+          <div class="fb" id="s3-fb" role="status" aria-live="polite"></div>
+        </div>
+        <span class="phase design">설계 질문</span>
+        <label class="control" for="s3-design">0 °C에서 학습률을 0.001로 두면 손실은 얼마나 빨리 줄어드나요? 골짜기 모양과 경로를 연결해 학생에게 물어보세요.</label>
+        <textarea id="s3-design" data-save="p3-s3-q1"></textarea>
+        <p class="src">근거　PART3-A 활동 3 · <표 10> · [그림 8] · 실습B 시트 ②</p>
+      </div>
+    </section>
+
+    <section class="step" data-title="계산 그래프와 네 규칙">
+      <div class="card">
+        <div class="step-head"><div class="kicker">4단계 · 약 10분 · 활동 4</div><h2>값은 앞으로, 손실 기울기는 뒤로</h2></div>
+        <p class="goal">한 표본으로 손실까지 계산합니다. 손실에서 거슬러 올라가며 매개변수마다 기울기를 구합니다.</p>
+        <span class="phase try">해 보기</span>
+        <div class="activity">
+          <p>기온 30 °C인 표본의 $x=2$, $y=14.2$를 씁니다. 처음 값은 $w_1=0.5$, $b_1=0.5$, $w_2=1$, $b_2=0.5$입니다. 다음 값을 먼저 짐작한 뒤 한 칸씩 펼쳐 보세요.</p>
+          <div class="row">
+            <button class="btn" type="button" id="s4-forward">앞으로 한 칸</button>
+            <button class="btn" type="button" id="s4-backward">뒤로 한 칸</button>
+            <button class="btn ghost" type="button" id="s4-reset">그래프 접기</button>
+          </div>
+          <figure>
+            <svg id="s4-plot" class="plot graph" viewBox="0 0 440 220" role="img" aria-label="입력에서 손실까지의 계산 그래프와 역전파 방향"></svg>
+            <figcaption>값은 파란 실선 화살표를 따라 앞으로 갑니다. 손실 기울기는 주황 점선 화살표를 따라 거슬러 갑니다. 펼친 값과 기울기는 아래 기록에도 남습니다.</figcaption>
+          </figure>
+          <div class="fb" id="s4-current" role="status" aria-live="polite"></div>
+          <details>
+            <summary>펼친 계산 기록</summary>
+            <ol id="s4-log"></ol>
+          </details>
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="역전파의 네 규칙 표">
+            <table class="t scroll-table">
+              <caption><표 17> 역전파 네 규칙</caption>
+              <thead><tr><th scope="col">자리</th><th scope="col">뒤로 보낼 때</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">덧셈</th><td class="l">받은 기울기에 1을 곱해 그대로 보냅니다.</td></tr>
+                <tr><th scope="row">곱셈</th><td class="l">받은 기울기에 짝이 되는 값을 곱합니다.</td></tr>
+                <tr><th scope="row">ReLU</th><td class="l">$z&gt;0$이면 × 1, $z&lt;0$이면 × 0입니다. $z=0$에서는 0으로 약속합니다.</td></tr>
+                <tr><th scope="row">갈림길</th><td class="l">한 값이 여러 곳에 쓰이면 각 길에서 돌아온 기울기를 더합니다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>6단계에서는 표본마다 기울기를 구한 뒤 여섯 표본의 기울기를 더해 평균을 냅니다.</p>
+        </div>
+        <span class="phase check">확인</span>
+        <div class="activity">
+          <form class="row" id="s4-check">
+            <label for="s4-pair">∂L/∂w₂를 구할 때 ∂L/∂ŷ에 곱하는 짝</label>
+            <select id="s4-pair"><option value="">짝 고르기</option><option value="x">x</option><option value="h">h</option><option value="b2">b₂</option></select>
+            <label for="s4-answer">∂L/∂w₁</label>
+            <input class="answer" id="s4-answer" type="text" inputmode="decimal" autocomplete="off">
+            <button class="btn" type="submit">확인</button>
+          </form>
+          <div class="fb" id="s4-fb" role="status" aria-live="polite"></div>
+        </div>
+        <span class="phase design">설계 질문</span>
+        <label class="control" for="s4-design">곱셈에서 짝이 되는 값을 학생이 찾았는지 확인하려면 어느 화살표 앞에서 멈추겠습니까?</label>
+        <textarea id="s4-design" data-save="p3-s4-q1"></textarea>
+        <p class="src">근거　PART3-A 활동 4 · <표 11> · <표 17> · 실습B 시트 ③</p>
+      </div>
+    </section>
+
+    <section class="step" data-title="수치 미분으로 검산">
+      <div class="card">
+        <div class="step-head"><div class="kicker">5단계 · 약 10분 · 활동 4 검산</div><h2>손실 기울기, 수치 미분으로 검산</h2></div>
+        <p class="goal">중앙 차분으로 구한 기울기를 역전파 값과 견줍니다. ReLU가 꺾이는 곳 근처에서는 두 값이 왜 어긋날까요?</p>
+        <span class="phase try">해 보기</span>
+        <div class="activity">
+          <p>4단계와 같은 표본을 씁니다. 매개변수를 하나씩 양쪽으로 $\varepsilon$만큼 움직여 $\bigl(L(p+\varepsilon)-L(p-\varepsilon)\bigr)/(2\varepsilon)$를 구합니다.</p>
+          <div class="row">
+            <label for="s5-mode">검산할 자리</label>
+            <select class="choice" id="s5-mode">
+              <option value="regular">원래 값 (z = 1.5)</option>
+              <option value="kink">ReLU 꺾임 근처 (z = 0.001)</option>
+            </select>
+          </div>
+          <label class="control" for="s5-eps">움직이는 크기 ε <output id="s5-eps-value" for="s5-eps"></output></label>
+          <input id="s5-eps" type="range" min="1" max="6" step="1" value="3">
+          <p>두 기울기 차이의 절댓값을 각 기울기 절댓값의 합으로 나누면 상대 오차입니다. 두 기울기가 모두 0이면 상대 오차도 0으로 표시합니다.</p>
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="매개변수별 수치 미분 검산 표">
+            <table class="t scroll-table">
+              <thead><tr><th scope="col">매개변수</th><th scope="col">L(p+ε)</th><th scope="col">L(p−ε)</th><th scope="col">수치 미분</th><th scope="col">역전파</th><th scope="col">상대 오차</th></tr></thead>
+              <tbody id="s5-table"></tbody>
+            </table>
+          </div>
+          <figure>
+            <svg id="s5-plot" class="plot" viewBox="0 0 480 280" role="img" aria-label="ReLU와 b₁의 양쪽 변화가 만드는 z 위치"></svg>
+            <figcaption>세 점은 $b_1$을 움직였을 때의 ReLU 입력입니다. 왼쪽 점부터 계산에 쓴 값은 $b_1-\varepsilon$, $b_1$, $b_1+\varepsilon$입니다. 가로축 범위는 ε에 따라 바뀝니다.</figcaption>
+          </figure>
+          <p id="s5-data" class="readout"></p>
+          <p>꺾임 근처에서 ε를 0.01로 두고 <i>b</i>₁의 상대 오차를 보세요. ε를 0.0001로 줄이면 양쪽 점은 어디에 놓이나요?</p>
+        </div>
+        <span class="phase check">확인</span>
+        <div class="activity">
+          <form class="row" id="s5-check">
+            <label for="s5-why">꺾임 근처에서 중앙 차분 값과 역전파 값이 달라지는 까닭</label>
+            <select class="choice" id="s5-why">
+              <option value="">까닭 고르기</option>
+              <option value="small">ε가 작으면 항상 역전파 값이 틀리기 때문에</option>
+              <option value="cross">양쪽 점 사이에 ReLU가 꺾이는 z = 0이 있기 때문에</option>
+              <option value="zero">z가 양수이면 ReLU의 기울기가 0이기 때문에</option>
+            </select>
+            <button class="btn" type="submit">확인</button>
+          </form>
+          <div class="fb" id="s5-fb" role="status" aria-live="polite"></div>
+        </div>
+        <span class="phase design">설계 질문</span>
+        <label class="control" for="s5-design">두 기울기가 어긋나면 학생에게 어떤 값을 바꿔 보게 하겠습니까? 무엇을 검산의 근거로 남기게 할까요?</label>
+        <textarea id="s5-design" data-save="p3-s5-q1"></textarea>
+        <p class="src">근거　PART3-A 활동 4 수치 검산 · <표 17> · 실습B 시트 ③</p>
+      </div>
+    </section>
+
+    <section class="step" data-title="두 층 전체 학습">
+      <div class="card">
+        <div class="step-head"><div class="kicker">6단계 · 약 10분 · 활동 4</div><h2>여섯 표본의 학습과 죽은 뉴런</h2></div>
+        <p class="goal">두 층 모델의 손실과 여섯 표본의 <i>z</i>를 추적합니다. 처음 <i>b</i>₁을 바꾸면 어느 매개변수가 움직이나요?</p>
+        <span class="phase try">해 보기</span>
+        <div class="activity">
+          <p>학습률은 0.02, 네 매개변수의 시작값은 기본값에서 모두 0.5입니다. 두 경우 모두 ReLU를 쓰면서 여섯 표본의 기울기를 평균 내 네 매개변수를 함께 갱신해 보세요.</p>
+          <div class="row">
+            <label for="s6-mode">처음 <i>b</i>₁</label>
+            <select class="choice" id="s6-mode"><option value="regular">0.5 (시트 ④ 기본값)</option><option value="dead">−2 (죽은 뉴런 실험)</option></select>
+          </div>
+          <label class="control" for="s6-t">갱신 횟수 <output id="s6-t-value" for="s6-t"></output></label>
+          <input id="s6-t" type="range" min="0" max="150" step="1" value="0">
+          <div class="row">
+            <button class="btn ghost" type="button" id="s6-start">처음</button>
+            <button class="btn ghost" type="button" id="s6-22">22번 뒤</button>
+            <button class="btn ghost" type="button" id="s6-149">149번 뒤</button>
+            <button class="btn ghost" type="button" id="s6-150">150번 뒤</button>
+          </div>
+          <figure>
+            <svg id="s6-plot" class="plot" viewBox="0 0 480 280" role="img" aria-label="두 층 모델의 갱신 횟수별 손실"></svg>
+            <figcaption>세로축의 눈금은 10배 간격입니다. 점선은 $y=ax+b$의 최소 손실입니다. 동그라미는 선택한 갱신 횟수에서의 손실을 표시합니다.</figcaption>
+          </figure>
+          <p id="s6-data" class="readout"></p>
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="여섯 표본의 활성화 상태 표">
+            <table class="t"><thead><tr><th scope="col">기온 (°C)</th><th scope="col"><i>x</i></th><th scope="col"><i>z</i></th><th scope="col">ReLU 상태</th></tr></thead><tbody id="s6-z"></tbody></table>
+          </div>
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="매개변수와 평균 손실 기울기 표">
+            <table class="t"><thead><tr><th scope="col">매개변수</th><th scope="col">현재 값</th><th scope="col">평균 손실 기울기</th></tr></thead><tbody id="s6-params"></tbody></table>
+          </div>
+          <p>기본값에서 처음과 149번 뒤의 <i>z</i>를 견주어 보세요. 처음 <i>b</i>₁을 −2로 바꾸면 어느 매개변수만 움직이나요?</p>
+        </div>
+        <span class="phase check">확인</span>
+        <div class="activity">
+          <form class="row" id="s6-check">
+            <label for="s6-when">기본값에서 손실이 처음 0.037로 표시되는 갱신 횟수</label>
+            <input class="answer" id="s6-when" type="text" inputmode="numeric" autocomplete="off">
+            <label for="s6-only">처음 <i>b</i>₁ = −2일 때 움직이는 매개변수</label>
+            <select id="s6-only"><option value="">고르기</option><option value="w1">w₁</option><option value="b1">b₁</option><option value="w2">w₂</option><option value="b2">b₂</option></select>
+            <button class="btn" type="submit">확인</button>
+          </form>
+          <div class="fb" id="s6-fb" role="status" aria-live="polite"></div>
+        </div>
+        <span class="phase design">설계 질문</span>
+        <label class="control" for="s6-design">두 층으로 늘려도 최소 손실이 거의 같은 까닭을 학생에게 묻습니다. <i>z</i> 표의 어느 행을 보게 하고 두 모델에서 어떤 값을 견주게 하겠습니까?</label>
+        <textarea id="s6-design" data-save="p3-s6-q1"></textarea>
+        <p class="src">근거　PART3-A 활동 4 · 2장 나 6) 7) [그림 5] · <표 12> · 실습B 시트 ④</p>
+      </div>
+    </section>
+
+    <section class="step" data-title="두 답안 시범 채점">
+      <div class="card">
+        <div class="step-head"><div class="kicker">7단계 · 약 25분 · 활동 5</div><h2>갱신표를 읽고 채점 근거 남기기</h2></div>
+        <p class="goal">학생 A와 B가 어디서 틀렸는지 찾습니다. <표 19>로 답안을 채점하고 모범 채점과 견줍니다.</p>
+        <span class="phase try">해 보기</span>
+        <div class="activity">
+          <p>두 갱신표는 교육용 가상 답안입니다. 출발점은 $(0,0)$, 학습률은 0.1, 기준 온도는 28 °C입니다. 손실이 달라질 때 <i>a</i>와 <i>b</i>가 어떻게 움직이는지 보세요.</p>
+          <div class="grid2">
+            <div class="tbl-wrap" tabindex="0" role="region" aria-label="학생 A의 갱신표">
+              <table class="t"><caption>학생 A의 갱신표</caption><thead><tr><th scope="col">갱신</th><th scope="col"><i>a</i></th><th scope="col"><i>b</i></th><th scope="col"><i>L</i></th></tr></thead><tbody id="s7-a"></tbody></table>
+            </div>
+            <div class="tbl-wrap" tabindex="0" role="region" aria-label="학생 B의 갱신표">
+              <table class="t"><caption>학생 B의 갱신표</caption><thead><tr><th scope="col">갱신</th><th scope="col"><i>a</i></th><th scope="col"><i>b</i></th><th scope="col"><i>L</i></th></tr></thead><tbody id="s7-b"></tbody></table>
+            </div>
+          </div>
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="표 19 채점 기준표">
+            <table class="t rubric">
+              <caption><표 19> 기울기 원정대 채점 기준표 (10점)</caption>
+              <thead><tr><th scope="col">관점</th><th scope="col">상</th><th scope="col">중</th><th scope="col">하</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">첫 설명 (4점)</th><td class="l">손실 기울기의 부호와 손실 변화로 빼기의 까닭을 설명한다. 확장형은 1차 근사까지 설명한다. (4점)</td><td class="l">기울기의 반대 방향으로 간다는 말만 쓴다. (2점)</td><td class="l">갱신식을 옮겨 쓰기만 한다. (1점)</td></tr>
+                <tr><th scope="row">검증 근거 (3점)</th><td class="l"><i>a</i>의 움직임을 보거나 첫걸음을 다시 계산해 오류를 가린다. 확장형은 멈춘 점의 진짜 기울기를 다시 구하거나 수치 미분으로 대조한다. 고친 식으로 다시 갱신해 손실이 최솟값에 가까워지는지 확인한다. (3점)</td><td class="l">움직임을 보거나 다시 계산해 오류를 찾았지만 고친 뒤 다시 확인하지 않았다. (2점)</td><td class="l">손실의 변화나 결론만 쓴다. (1점)</td></tr>
+                <tr><th scope="row">수정 흔적 (3점)</th><td class="l">원인을 짚어 식이나 값을 고치고 까닭을 쓴다. (3점)</td><td class="l">고쳤지만 원인을 잘못 짚었거나 까닭이 없다. (2점)</td><td class="l">고친 흔적이 없다. (1점)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>고친 뒤 다시 확인했는지는 ‘검증 근거’에서 한 번만 채점합니다. 아래는 원고의 수준별 답안 예와 발문을 참고해 만든 채점 연습용 진단 답안입니다.</p>
+          <div class="grid2">
+            <div>
+              <h3>학생 A의 갱신표 진단</h3>
+              <ol>
+                <li>기울기 반대로 가야 내려간다.</li>
+                <li>출발점의 손실 기울기가 음수인데 <i>a</i>가 줄었다. 이후에도 한쪽으로만 멀어졌으므로 갱신식의 부호가 반대다.</li>
+                <li>학습률을 0.01로 줄였다.</li>
+              </ol>
+            </div>
+            <div>
+              <h3>학생 B의 갱신표 진단</h3>
+              <ol>
+                <li>$L(a-kL')\approx L(a)-k(L')^2$이므로 <i>k</i>가 충분히 작으면 손실이 줄어든다.</li>
+                <li id="s7-b-evidence"></li>
+                <li>∂L/∂b에는 <i>x</i>를 곱하지 않는다. <i>b</i>가 1 변하면 예측값은 <i>x</i>와 관계없이 1 변하기 때문이다.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="A와 B 진단 답안의 점수 입력 표">
+            <table class="t">
+              <caption>내 채점</caption>
+              <thead><tr><th scope="col">관점</th><th scope="col">A 표 진단</th><th scope="col">B 표 진단</th></tr></thead>
+              <tbody id="s7-scores"></tbody>
+            </table>
+          </div>
+          <button class="btn ghost" type="button" id="s7-compare">모범 채점과 견주기</button>
+          <div class="fb" id="s7-compare-fb" role="status" aria-live="polite"></div>
+          <div id="s7-model" hidden>
+            <div class="tbl-wrap" tabindex="0" role="region" aria-label="내 채점과 모범 채점 비교 표">
+              <table class="t scroll-table">
+                <caption>내 점수와 모범 점수</caption>
+                <thead><tr><th scope="col">관점</th><th scope="col">A 내 점수</th><th scope="col">A 모범</th><th scope="col">B 내 점수</th><th scope="col">B 모범</th></tr></thead>
+                <tbody id="s7-result"></tbody>
+              </table>
+            </div>
+            <ul>
+              <li>A 진단 답안은 기울기 반대 방향을 언급하고 <i>a</i>의 움직임으로 부호 오류를 찾았습니다. 학습률만 줄이면 부호 오류가 남으므로 수정 흔적은 2점입니다.</li>
+              <li>B 진단 답안은 1차 근사로 빼기의 까닭을 설명했습니다. 실제 손실 기울기를 확인한 뒤 식을 고쳐 다시 갱신했습니다. <i>b</i>가 1 변하면 예측값도 1 변한다는 사실로 식을 고친 까닭을 설명했습니다.</li>
+            </ul>
+          </div>
+        </div>
+        <span class="phase check">확인</span>
+        <div class="activity">
+          <form class="row" id="s7-check">
+            <label for="s7-fix-a">학생 A의 갱신을 고치는 방법</label>
+            <select class="choice" id="s7-fix-a">
+              <option value="">고르기</option><option value="smaller">학습률만 줄인다</option><option value="minus">두 갱신식에서 손실 기울기를 빼도록 고친다</option>
+            </select>
+            <label for="s7-fix-b">학생 B의 갱신을 고치는 방법</label>
+            <select class="choice" id="s7-fix-b">
+              <option value="">고르기</option><option value="remove">∂L/∂b를 구할 때 x를 곱하지 않는다</option><option value="minus">갱신식의 빼기를 더하기로 바꾼다</option>
+            </select>
+            <button class="btn" type="submit">확인</button>
+          </form>
+          <div class="fb" id="s7-fb" role="status" aria-live="polite"></div>
+        </div>
+        <span class="phase design">설계 질문</span>
+        <label class="control" for="s7-design">모범 채점이나 다른 조와 1점 이상 갈린 칸은 어디인가요? 답안의 어떤 대목에 점수를 주는지 드러나도록 기준표의 문장 하나를 고쳐 쓰세요.</label>
+        <textarea id="s7-design" data-save="p3-s7-q1"></textarea>
+        <p class="src">근거　PART3-A 활동 5 · 4장 <표 19> · <표 20> · <표 21> · [그림 9] · 실습B 시트 ⑤</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const fmt = Site.fmt;
+  const p3 = window.P3;
+  const small = value => value.toExponential(2).replace(/-/g, '−');
+  const shown = (value, digits = 3) => Math.abs(value) >= 10000 ? small(value) : fmt(value, digits);
+  const cells = (values, heading = false) => '<tr>' + values.map((value, i) =>
+    heading && i === 0 ? '<th scope="row">' + value + '</th>' : '<td>' + value + '</td>'
+  ).join('') + '</tr>';
+  const check = (form, step, judge) => $(form).addEventListener('submit', function (event) {
+    event.preventDefault();
+    const [ok, message] = judge();
+    Site.fb('s' + step + '-fb', ok ? 'ok' : 'bad', (ok ? '✓ ' : '✗ ') + message);
+    if (ok) Site.done(step);
+  });
+
+  const bounds = { left: 67, right: 456, top: 19, bottom: 220 };
+  const line = (x1, y1, x2, y2, cls) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`;
+  const text = (x, y, value, anchor = 'middle') =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}">${value}</text>`;
+  function chart(id, xmin, xmax, ymin, ymax) {
+    const { left, right, top, bottom } = bounds;
+    const x = v => left + (v - xmin) * (right - left) / (xmax - xmin);
+    const y = v => bottom - (v - ymin) * (bottom - top) / (ymax - ymin);
+    const frame = (xticks, yticks, xLabel, yLabel) => {
+      let svg = line(left, bottom, right, bottom, 'axis') + line(left, top, left, bottom, 'axis');
+      xticks.forEach(([at, label]) => {
+        svg += line(x(at), top, x(at), bottom, 'gridline') + text(x(at), bottom + 23, label);
+      });
+      yticks.forEach(([at, label]) => {
+        svg += line(left, y(at), right, y(at), 'gridline') + text(left - 8, y(at) + 5, label, 'end');
+      });
+      return svg + text(right, 268, xLabel, 'end') + text(left - 9, 14, yLabel, 'end');
+    };
+    const clipped = svg => `<defs><clipPath id="${id}-clip"><rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"/></clipPath></defs><g clip-path="url(#${id}-clip)">${svg}</g>`;
+    const path = (points, cls) => `<polyline class="${cls}" points="${points.map(([a,b]) => x(a) + ',' + y(b)).join(' ')}"/>`;
+    const dot = (a, b, cls, r = 4) => `<circle class="${cls}" cx="${x(a)}" cy="${y(b)}" r="${r}"/>`;
+    const best = (a,b) => line(x(a)-5,y(b)-5,x(a)+5,y(b)+5,'best') + line(x(a)-5,y(b)+5,x(a)+5,y(b)-5,'best');
+    const inside = ([a,b]) => a >= xmin && a <= xmax && b >= ymin && b <= ymax;
+
+    function route(points) {
+      const visible = [];
+      for (const point of points) {
+        if (inside(point)) {
+          visible.push(point);
+          continue;
+        }
+        const last = visible[visible.length - 1];
+        if (!last) break;
+        const [a,b] = last;
+        const [na,nb] = point;
+        const edge = Math.min(
+          na < xmin ? (xmin - a) / (na - a) : na > xmax ? (xmax - a) / (na - a) : 1,
+          nb < ymin ? (ymin - b) / (nb - b) : nb > ymax ? (ymax - b) / (nb - b) : 1
+        );
+        const boundary = [a + edge * (na - a), b + edge * (nb - b)];
+        return {
+          svg: path(visible.concat([boundary]), 'route') + visible.map(([u,v]) => dot(u,v,'point')).join(''),
+          exited: true
+        };
+      }
+      return {
+        svg: path(visible, 'route') + visible.map(([a,b], i) =>
+          dot(a,b,i === visible.length - 1 ? 'end' : 'point', i === visible.length - 1 ? 5 : 3)
+        ).join(''),
+        exited: false
+      };
+    }
+    return { x, y, frame, clipped, path, dot, best, route };
+  }
+  const ticks = (positions, digits = 0) => positions.map(v => [v, fmt(v, digits)]);
+
+  const cardK = 0.05;
+  const stop = 0.4;
+  const cards = p3.cardPath(cardK, stop);
+  let cardIndex = 0;
+  let revealed = new Set();
+  let faceUp = false;
+  let stopped = false;
+  let trap = null;
+
+  function drawCard() {
+    const card = cards[cardIndex];
+    $('s1-card').classList.toggle('trap', trap !== null);
+    $('s1-card-text').innerHTML = trap === null
+      ? `<p>${cardIndex === 0 ? '출발 카드' : (cardIndex + 1) + '번째 카드'} · ${cardIndex}걸음</p>
+         <p>위치 <strong>${fmt(card.a)}</strong></p>
+         <p>${faceUp ? '손실 기울기 <strong>' + fmt(card.g) + '</strong>' : '기울기는 카드 뒷면에 있습니다.'}</p>`
+      : `<p><strong>✗ 함정 카드</strong> · 위치 ${fmt(trap)}</p><p>이 위치의 손실은 더 큽니다.</p>`;
+    $('s1-flip').disabled = trap !== null;
+    $('s1-flip').textContent = faceUp ? '카드 앞면 보기' : '뒤집어 기울기 보기';
+    $('s1-flip').setAttribute('aria-pressed', String(faceUp && trap === null));
+    $('s1-step').disabled = stopped || trap !== null;
+    $('s1-stop').disabled = stopped || trap !== null;
+    $('s1-next').disabled = stopped || trap !== null;
+    $('s1-restart').textContent = trap === null ? '출발 카드로' : '직전 카드로 돌아가기';
+    $('s1-log').innerHTML = cards.slice(0, cardIndex + 1).map(({a,g}, i) =>
+      cells([i, fmt(a), revealed.has(i) ? fmt(g) : '미공개'], true)
+    ).join('');
+  }
+  $('s1-flip').addEventListener('click', function () {
+    faceUp = !faceUp;
+    if (faceUp) revealed.add(cardIndex);
+    drawCard();
+  });
+  function clearCardInput() {
+    $('s1-next').value = '';
+    $('s1-next').classList.remove('ok', 'bad');
+    $('s1-next').removeAttribute('aria-invalid');
+  }
+  $('s1-restart').addEventListener('click', function () {
+    if (trap === null) {
+      cardIndex = 0;
+      revealed = new Set();
+      stopped = false;
+    }
+    trap = null;
+    faceUp = revealed.has(cardIndex);
+    clearCardInput();
+    drawCard();
+    Site.fb('s1-play-fb', 'info', '지금 카드에서 다음 위치를 다시 정해 보세요.');
+    $('s1-flip').focus();
+  });
+  $('s1-move').addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (stopped || trap !== null) return;
+    const card = cards[cardIndex];
+    if (!revealed.has(cardIndex)) {
+      Site.fb('s1-play-fb', 'info', '카드를 뒤집어 손실 기울기부터 읽으세요.');
+      return;
+    }
+    if (Math.abs(card.g) < stop) {
+      Site.fb('s1-play-fb', 'info', '손실 기울기의 크기가 0.4보다 작습니다. 여기서 멈춰 보세요.');
+      return;
+    }
+    const next = $('s1-next');
+    if (Site.checkNum(next, p3.cardNext(card.a, card.g, cardK), 0.000000001)) {
+      cardIndex++;
+      faceUp = false;
+      clearCardInput();
+      drawCard();
+      Site.fb('s1-play-fb', 'ok', '✓ 다음 카드에 도착했습니다.');
+      $('s1-flip').focus();
+      return;
+    }
+    const reversed = cardIndex === 0 ? p3.cardTrap(cardK) : p3.cardNext(card.a, card.g, -cardK);
+    if (Math.abs(Site.parseNum(next.value) - reversed) <= 0.000000001) {
+      trap = reversed;
+      drawCard();
+      Site.fb('s1-play-fb', 'bad', '✗ 발밑 기울기에 학습률을 곱한 값을 빼 보세요.');
+      $('s1-restart').focus();
+    } else {
+      Site.fb('s1-play-fb', 'bad', '✗ 카드에 적힌 위치와 기울기로 다시 계산하세요. 다음 위치는 소수 셋째 자리까지 반올림하세요.');
+    }
+  });
+  $('s1-stop').addEventListener('click', function () {
+    if (stopped || trap !== null) return;
+    const card = cards[cardIndex];
+    if (!revealed.has(cardIndex) || Math.abs(card.g) >= stop) {
+      Site.fb('s1-play-fb', 'bad', '✗ 카드 뒷면의 손실 기울기를 읽으세요. 그 크기가 0.4보다 작은가요?');
+      return;
+    }
+    stopped = true;
+    drawCard();
+    Site.fb('s1-play-fb', 'ok', `✓ ${cardIndex}걸음 만에 ${fmt(card.a)}에서 멈췄습니다. 손실 기울기는 ${fmt(card.g)}입니다.`);
+    $('s1-answer').focus();
+  });
+  check('s1-check', 1, function () {
+    const correct = Site.checkNum($('s1-answer'), cards[1].g, 0.000000001);
+    if (!stopped) return [false, '멈춤 조건을 만족하는 카드에서 ‘여기서 멈추기’를 누르세요.'];
+    return correct
+      ? [true, `둘째 카드의 기울기는 ${fmt(cards[1].g)}입니다. 카드는 소수 셋째 자리까지 반올림한 위치로 계산합니다. 시트 ①은 반올림 전 위치를 쓰므로 끝자리가 다릅니다.`]
+      : [false, '지나온 카드 기록에서 1걸음 뒤에 도착한 둘째 카드의 기울기를 확인하세요.'];
+  });
+
+  const curvature = p3.d2L1(28);
+  const wall1 = 2 / curvature;
+  const min1 = p3.best1(28);
+  const plot1 = chart('loss-one', -3, 10, 80, 245);
+  const curve1 = Array.from({length: 105}, (_, i) => {
+    const a = -3 + i / 8;
+    return [a, p3.L1(a, 28)];
+  });
+  function drawLoss1() {
+    const k = Number($('s2-k').value);
+    const rows = p3.gd1(0, k, 30, 1, 28);
+    const route = plot1.route(rows.slice(0, 9).map(row => [row.a, row.L]));
+    $('s2-k-value').textContent = fmt(k, 2);
+    $('s2-plot').innerHTML = plot1.frame(ticks([-2, 0, 2, 4, 6, 8, 10]), ticks([100, 140, 180, 220]), 'a', 'L') +
+      plot1.clipped(plot1.path(curve1, 'axis') + route.svg + plot1.best(min1.a, min1.L));
+    $('s2-data').innerHTML = `휨 L″ ${fmt(curvature)}<br>` +
+      `거리 배수 ${fmt(1 - k * curvature)}<br>` +
+      `첫 갱신 전후 손실은 ${fmt(rows[0].L, 2)}에서 ${fmt(rows[1].L, 2)}로 바뀝니다.<br>` +
+      `30번 뒤 손실 ${shown(rows[30].L, 2)}` +
+      (route.exited ? '<br>처음 여덟 걸음 중 경로가 축 범위를 벗어납니다.' : '');
+  }
+  $('s2-k').addEventListener('input', drawLoss1);
+  check('s2-check', 2, function () {
+    const correct = Site.checkNum($('s2-wall'), p3.r3(wall1), 0.000000001);
+    return correct && $('s2-case').value === 'away'
+      ? [true, `벽은 약 ${fmt(wall1)}입니다. k = 0.32에서는 거리의 배수가 −1보다 작아서 최솟점 양쪽을 오가며 더 멀어집니다.`]
+      : [false, '표시된 휨으로 2/L″을 구하세요. k가 0.32일 때 거리의 배수는 부호와 크기가 각각 어떤가요?'];
+  });
+
+  const terrain = {
+    28: { x: [-1, 5], y: [-2, 14], xt: [-1, 0, 1, 2, 3, 4, 5], yt: [0, 4, 8, 12], digits: 0 },
+    0: { x: [-0.24, 2.35], y: [-53, 6], xt: [0, 0.5, 1, 1.5, 2], yt: [-50, -40, -30, -20, -10, 0], digits: 1 }
+  };
+  const shades = ['#24435b', '#4a6a83', '#738ca1', '#9db0c0', '#bdcbd6', '#d9e2e9', '#e8eef2', '#f5f7f9'];
+  function makeTerrain(base) {
+    const scale = terrain[base];
+    const [xmin, xmax] = scale.x;
+    const [ymin, ymax] = scale.y;
+    const plot = chart('loss-two', xmin, xmax, ymin, ymax);
+    const dx = (xmax - xmin) / 54;
+    const dy = (ymax - ymin) / 39;
+    const width = plot.x(xmin + dx) - plot.x(xmin) + 0.25;
+    const height = plot.y(ymin) - plot.y(ymin + dy) + 0.25;
+    let surface = '';
+    for (let j = 0; j < 39; j++) {
+      for (let i = 0; i < 54; i++) {
+        const a = xmin + i * dx;
+        const b = ymin + j * dy;
+        const loss = p3.L2(a + dx / 2, b + dy / 2, base);
+        const shade = Math.min(shades.length - 1, Math.floor(2 * Math.log10(1 + loss)));
+        surface += `<rect x="${plot.x(a)}" y="${plot.y(b + dy)}" width="${width}" height="${height}" fill="${shades[shade]}"/>`;
+      }
+    }
+    return {
+      plot, surface,
+      axes: plot.frame(ticks(scale.xt, scale.digits), ticks(scale.yt), 'a', 'b'),
+      best: p3.best2(base),
+      hess: p3.hess2(base)
+    };
+  }
+  const maps = {};
+  let mapBase;
+  let mapK;
+  let mapRows;
+  function drawLoss2() {
+    const base = Number($('s3-base').value);
+    const k = Number($('s3-k').value);
+    if (!maps[base]) maps[base] = makeTerrain(base);
+    const {plot, surface, axes, best, hess} = maps[base];
+    if (mapBase !== base || mapK !== k) {
+      mapBase = base;
+      mapK = k;
+      mapRows = p3.gd2(0, 0, k, 100, base, 'ok');
+    }
+    const requested = Number($('s3-t').value);
+    const t = Math.min(requested, mapRows.length - 1);
+    const row = mapRows[t];
+    const prev = mapRows[t > 0 ? t - 1 : 0];
+    const next = mapRows[t > 0 ? t : 1];
+    const route = plot.route(mapRows.slice(0,t + 1).map(r => [r.a,r.b]));
+    $('s3-t-value').textContent = requested + '번';
+    $('s3-plot').innerHTML = plot.clipped(surface) + axes +
+      `<g clip-path="url(#loss-two-clip)">${route.svg}${plot.best(best.a,best.b)}</g>`;
+    $('s3-data').textContent = `학습률의 벽은 약 ${fmt(hess.wall, base === 0 ? 4 : 3)}입니다. ` +
+      `${t}번 뒤 (a, b) = (${shown(row.a)}, ${shown(row.b)})이고 손실은 ${shown(row.L)}입니다.` +
+      (route.exited ? ' 경로가 그림 밖으로 나갑니다.' : '') +
+      (t < requested ? ' 마지막으로 계산한 행까지 표시합니다.' : '');
+    $('s3-caption').textContent = `${prev.t}번에서 ${next.t}번으로 갱신할 때 쓴 두 기울기는 옛 a와 옛 b로 계산`;
+    $('s3-update').innerHTML = cells([prev.a, prev.b, prev.ga, prev.gb, next.a, next.b].map(v => shown(v)));
+  }
+  ['s3-base', 's3-k', 's3-t'].forEach(id => $(id).addEventListener('input', drawLoss2));
+  function preset(id, input, value, draw) {
+    $(id).addEventListener('click', function () {
+      $(input).value = value;
+      draw();
+    });
+  }
+  preset('s3-first', 's3-t', 1, drawLoss2);
+  preset('s3-five', 's3-t', 5, drawLoss2);
+  preset('s3-last', 's3-t', 100, drawLoss2);
+  check('s3-check', 3, function () {
+    return $('s3-old').value === 'old' && $('s3-limit').value === '0'
+      ? [true, '두 기울기는 모두 옛 a와 옛 b로 구합니다. 기준 온도가 0 °C이면 골짜기가 좁고 길어져 수렴하려면 학습률을 더 작게 잡아야 합니다.']
+      : [false, '표에서 두 기울기를 구할 때 쓴 a와 b를 확인하세요. 기준 온도를 바꾸고 학습률의 벽도 견주어 보세요.'];
+  });
+
+  const one = {w1: 0.5, b1: 0.5, w2: 1, b2: 0.5};
+  const sample = p3.TEMP.indexOf(30);
+  const x = p3.xs(28)[sample];
+  const target = p3.Y[sample];
+  const forward = p3.fwd(one, x, target, 1);
+  const backward = p3.bwd(one, x, target, 1);
+  const forwardNotes = [
+    `z = w₁x + b₁ = ${fmt(forward.z, 1)}`,
+    `h = ReLU(z) = ${fmt(forward.h, 1)}`,
+    `ŷ = w₂h + b₂ = ${fmt(forward.yh, 1)}`,
+    `L = (ŷ − y)² = ${fmt(forward.L, 2)}`
+  ];
+  const backwardNotes = [
+    `∂L/∂ŷ = 2(ŷ − y) = ${fmt(backward.dyh, 1)}`,
+    `∂L/∂w₂ = (∂L/∂ŷ) × h = ${fmt(backward.dw2, 1)} (곱셈)`,
+    `∂L/∂b₂ = (∂L/∂ŷ) × 1 = ${fmt(backward.db2, 1)} (덧셈)`,
+    `∂L/∂h = (∂L/∂ŷ) × w₂ = ${fmt(backward.dh, 1)} (곱셈)`,
+    `∂h/∂z = ${fmt(backward.dhdz, 0)} (ReLU)`,
+    `∂L/∂z = (∂L/∂h) × (∂h/∂z) = ${fmt(backward.dz, 1)} (연쇄 법칙)`,
+    `∂L/∂w₁ = (∂L/∂z) × x = ${fmt(backward.dw1, 1)} (곱셈)`,
+    `∂L/∂b₁ = (∂L/∂z) × 1 = ${fmt(backward.db1, 1)} (덧셈)`
+  ];
+  const graphX = [35, 126, 217, 308, 399];
+  const labels = ['x', 'z', 'h', 'ŷ', 'L'];
+  const values = [fmt(x, 0), fmt(forward.z, 1), fmt(forward.h, 1), fmt(forward.yh, 1), fmt(forward.L, 2)];
+  const branch = [
+    {x: 83, parent: 1, label: 'w₁', value: one.w1, back: 7},
+    {x: 166, parent: 1, label: 'b₁', value: one.b1, back: 8},
+    {x: 267, parent: 3, label: 'w₂', value: one.w2, back: 2},
+    {x: 350, parent: 3, label: 'b₂', value: one.b2, back: 3}
+  ];
+  let forwardCount = 0;
+  let backwardCount = 0;
+  function arrow(x1, y1, x2, y2, type) {
+    const color = { idle: '#77818b', fwd: '#1f5fa8', bwd: '#a84908' }[type];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2" ` +
+      (type === 'bwd' ? 'stroke-dasharray="5 3" ' : '') + `marker-end="url(#s4-${type})"/>`;
+  }
+  function drawGraph() {
+    let svg = '<defs>' + [['idle','#77818b'],['fwd','#1f5fa8'],['bwd','#a84908']].map(([kind,color]) =>
+      `<marker id="s4-${kind}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${color}"/></marker>`
+    ).join('') + '</defs>';
+    for (let i = 1; i < graphX.length; i++) {
+      svg += arrow(graphX[i-1] + 31, 121, graphX[i] - 31, 121, forwardCount >= i ? 'fwd' : 'idle');
+      if (backwardCount >= [Infinity, Infinity, 6, 4, 1][i]) {
+        svg += arrow(graphX[i] - 31, 148, graphX[i-1] + 31, 148, 'bwd');
+      }
+    }
+    branch.forEach(item => {
+      const reached = backwardCount >= item.back;
+      svg += arrow(item.x, 68, graphX[item.parent], 109, forwardCount >= item.parent ? 'fwd' : 'idle');
+      if (reached) svg += arrow(graphX[item.parent] + 7, 109, item.x + 7, 68, 'bwd');
+      svg += `<rect x="${item.x-29}" y="17" width="58" height="51" rx="7" class="${reached ? 'back' : 'active'}"/>` +
+        text(item.x, 38, item.label) + `<text x="${item.x}" y="57" class="value">${fmt(item.value, 1)}</text>`;
+    });
+    const backwardAt = [Infinity, 6, 4, 1, Infinity];
+    graphX.forEach((at, i) => {
+      const reached = backwardCount >= backwardAt[i];
+      svg += `<rect x="${at-31}" y="109" width="62" height="52" rx="8" class="${reached ? 'back' : forwardCount >= i ? 'active' : 'idle'}"/>` +
+        text(at, 130, labels[i]) + `<text x="${at}" y="151" class="value">${forwardCount >= i ? values[i] : '…'}</text>`;
+    });
+    svg += text(222, 202, '관측값 y = ' + fmt(target, 1));
+    $('s4-plot').innerHTML = svg;
+    $('s4-forward').disabled = forwardCount === forwardNotes.length;
+    $('s4-backward').disabled = forwardCount < forwardNotes.length || backwardCount === backwardNotes.length;
+    const notes = forwardNotes.slice(0,forwardCount).map((note,i) => `앞으로 ${i+1}번째 계산. ${note}`)
+      .concat(backwardNotes.slice(0,backwardCount).map((note,i) => `뒤로 ${i+1}번째 계산. ${note}`));
+    $('s4-log').innerHTML = notes.map(note => `<li>${note}</li>`).join('');
+    Site.fb('s4-current', 'info', notes.length ? notes[notes.length-1] : '입력 x에서 시작해 앞으로 계산을 펼쳐 보세요.');
+  }
+  $('s4-forward').addEventListener('click', function () {
+    forwardCount++;
+    drawGraph();
+    if ($('s4-forward').disabled) $('s4-backward').focus();
+  });
+  $('s4-backward').addEventListener('click', function () {
+    backwardCount++;
+    drawGraph();
+    if ($('s4-backward').disabled) $('s4-pair').focus();
+  });
+  $('s4-reset').addEventListener('click', function () {
+    forwardCount = backwardCount = 0;
+    drawGraph();
+    $('s4-forward').focus();
+  });
+  check('s4-check', 4, function () {
+    const correct = Site.checkNum($('s4-answer'), backward.dw1, 0.000000001);
+    return correct && $('s4-pair').value === 'h'
+      ? [true, 'w₂의 짝은 h입니다. w₁의 짝은 x이므로 ∂L/∂z에 x를 곱합니다.']
+      : [false, 'ŷ를 만드는 곱셈과 z를 만드는 곱셈에서 각 가중치의 짝을 찾아보세요.'];
+  });
+
+  const parameters = [['w1','w₁','dw1'], ['b1','b₁','db1'], ['w2','w₂','dw2'], ['b2','b₂','db2']];
+  const epsValues = [0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001];
+  function drawCheck5() {
+    const exponent = Number($('s5-eps').value);
+    const eps = epsValues[exponent - 1];
+    const p = p3.copyP(one);
+    if ($('s5-mode').value === 'kink') p.b1 = -0.999;
+    const loss = q => p3.fwd(q, x, target, 1).L;
+    const analytic = p3.bwd(p, x, target, 1);
+    $('s5-eps-value').textContent = fmt(eps, exponent);
+    $('s5-eps').setAttribute('aria-valuetext', fmt(eps, exponent));
+    $('s5-table').innerHTML = parameters.map(([key, label, gradient]) => {
+      const result = p3.numGrad(loss, p, key, eps);
+      const error = p3.relErr(analytic[gradient], result.num);
+      return cells([label, fmt(result.Lp, 8), fmt(result.Lm, 8), fmt(result.num, 6),
+        fmt(analytic[gradient], 6), error === 0 ? '0' : small(error)], true);
+    }).join('');
+
+    const mid = analytic.f.z;
+    const low = p3.fwd({...p, b1: p.b1 - eps}, x, target, 1).z;
+    const high = p3.fwd({...p, b1: p.b1 + eps}, x, target, 1).z;
+    const xmin = mid - 2 * eps;
+    const xmax = mid + 2 * eps;
+    const ymin = p3.relu(xmin) - eps / 4;
+    const ymax = p3.relu(xmax) + eps / 4;
+    const plot = chart('relu-check', xmin, xmax, ymin, ymax);
+    const coordinates = [xmin, ...(xmin < 0 && xmax > 0 ? [0] : []), xmax];
+    const points = [low, mid, high];
+    const crossed = low < 0 && high > 0;
+    const digits = Math.max(3, exponent);
+    $('s5-plot').innerHTML = plot.frame(ticks(points, digits), [], 'z', 'h') +
+      plot.clipped(plot.path(coordinates.map(z => [z, p3.relu(z)]), 'axis') +
+        points.map((z,i) => plot.dot(z,p3.relu(z),i === 1 ? 'end' : 'point',5)).join(''));
+    $('s5-data').textContent = `b₁을 움직였을 때의 z는 왼쪽부터 ${fmt(low, digits)}, ${fmt(mid, digits)}, ${fmt(high, digits)}입니다. ` +
+      (crossed ? '두 끝점이 꺾임의 서로 다른 쪽에 있습니다.' : '두 끝점 사이에서 꺾임을 가로지르지 않습니다.');
+  }
+  ['s5-eps', 's5-mode'].forEach(id => $(id).addEventListener('input', drawCheck5));
+  check('s5-check', 5, function () {
+    return $('s5-why').value === 'cross'
+      ? [true, '중앙 차분 구간이 꺾임을 가로지르면 꺾임 양쪽의 변화가 한 값에 섞입니다. ε를 줄여 같은 쪽에서 다시 검산해 보세요.']
+      : [false, '꺾임 근처에서 ε를 0.01로 두세요. b₁을 움직여 얻은 두 점은 각각 z = 0의 어느 쪽에 있나요?'];
+  });
+
+  const starts = {w1: 0.5, b1: 0.5, w2: 0.5, b2: 0.5};
+  const regular = p3.train(starts, 0.02, 150, 1, 28);
+  const dead = p3.train({...starts, b1: -2}, 0.02, 150, 1, 28);
+  const min2 = p3.best2(28);
+  const targetEpoch = regular.find(row => fmt(row.L) === fmt(min2.L)).t;
+  const zEnd = p3.zList(regular[149].p, 28);
+  const trainingPlot = chart('training', 0, 150, -2, 2.2);
+  const trainAxes = trainingPlot.frame(ticks([0, 25, 50, 75, 100, 125, 150]),
+    [[-2,'0.01'],[-1,'0.1'],[0,'1'],[1,'10'],[2,'100']], '갱신 횟수', 'L');
+  function drawLearning() {
+    const t = Number($('s6-t').value);
+    const rows = $('s6-mode').value === 'dead' ? dead : regular;
+    const {p, L, g} = rows[t];
+    const z = p3.zList(p, 28);
+    const xs = p3.xs(28);
+    const floor = trainingPlot.y(Math.log10(min2.L));
+    $('s6-t-value').textContent = t + '번';
+    $('s6-plot').innerHTML = trainAxes + trainingPlot.clipped(
+      `<line x1="${bounds.left}" y1="${floor}" x2="${bounds.right}" y2="${floor}" stroke="#124c80" stroke-width="2" stroke-dasharray="6 4"/>` +
+      trainingPlot.path(rows.slice(0,t + 1).map(row => [row.t, Math.log10(row.L)]), 'route') +
+      trainingPlot.dot(t, Math.log10(L), 'end', 6)
+    );
+    $('s6-data').textContent = `${t}번 뒤 손실은 ${fmt(L)}입니다.` +
+      (t === 0 ? ` 넷째 자리까지 쓰면 ${fmt(L,4)}입니다.` : '') +
+      ` z 범위는 ${fmt(Math.min(...z),2)} ~ ${fmt(Math.max(...z),2)}입니다. y = ax + b의 최소 손실은 ${fmt(min2.L,4)}입니다.`;
+    $('s6-z').innerHTML = z.map((value,i) => cells([p3.TEMP[i], fmt(xs[i],0), fmt(value), value > 0 ? '켜짐' : '꺼짐'], true)).join('');
+    $('s6-params').innerHTML = parameters.map(([key,label]) =>
+      cells([label, fmt(p[key], 5), g[key] !== 0 && Math.abs(g[key]) < 0.000005 ? small(g[key]) : fmt(g[key], 5)], true)
+    ).join('');
+  }
+  ['s6-mode','s6-t'].forEach(id => $(id).addEventListener('input', drawLearning));
+  [[0,'s6-start'],[22,'s6-22'],[149,'s6-149'],[150,'s6-150']].forEach(([t,id]) => preset(id,'s6-t',t,drawLearning));
+  check('s6-check', 6, function () {
+    const correct = Site.checkNum($('s6-when'), targetEpoch, 0);
+    const active = parameters.find(([key]) => dead[0].g[key] !== 0)[0];
+    return correct && $('s6-only').value === active
+      ? [true, `${targetEpoch}번 뒤 손실이 0.037로 표시됩니다. 기본값의 149번 뒤 z 범위는 ${fmt(Math.min(...zEnd),2)} ~ ${fmt(Math.max(...zEnd),2)}입니다. 처음 b₁ = −2이면 모든 표본에서 ReLU가 꺼져 b₂만 움직입니다.`]
+      : [false, '기본값에서 22번 뒤의 손실을 보세요. 처음 b₁ = −2일 때는 평균 기울기가 0이 아닌 매개변수를 찾으세요.'];
+  });
+
+  const studentA = p3.gd2(0, 0, 0.1, 3, 28, 'A');
+  const studentB = p3.gd2(0, 0, 0.1, 100, 28, 'B');
+  const corrected = p3.gd2(0, 0, 0.1, 100, 28, 'ok');
+  const plateau = studentB[100];
+  const gradeRows = [
+    {label:'첫 설명', options:[4,2,1], model:[2,4]},
+    {label:'검증 근거', options:[3,2,1], model:[2,3]},
+    {label:'수정 흔적', options:[3,2,1], model:[2,3]}
+  ];
+  let compared = false;
+  function drawStudentTables() {
+    const row = (item, label = item.t) => cells([label, fmt(item.a), fmt(item.b), fmt(item.L,2)], true);
+    $('s7-a').innerHTML = studentA.map(item => row(item)).join('');
+    $('s7-b').innerHTML = studentB.slice(0,5).map(item => row(item)).join('') + row(plateau, '100');
+    $('s7-b-evidence').textContent = `멈춘 점 (${fmt(plateau.a)}, ${fmt(plateau.b)})에서 ∂L/∂b를 원래 식으로 다시 구하면 ` +
+      `${fmt(plateau.gb,1)}이다. 고친 식으로 다시 돌리니 100번 뒤 손실이 ${fmt(corrected[100].L)}이 되었다.`;
+    $('s7-scores').innerHTML = gradeRows.map(({label,options},i) => cells([label,
+      ...['A','B'].map(name => {
+        const id = `s7-score-${name}-${i}`;
+        return `<label for="${id}">${name} ${label}</label> <select id="${id}"><option value="">점수</option>` +
+          options.map(value => `<option value="${value}">${value}점</option>`).join('') + '</select>';
+      })
+    ], true)).join('');
+  }
+  function compareScores() {
+    const scores = gradeRows.map((_,i) => ['A','B'].map(name => Number($(`s7-score-${name}-${i}`).value)));
+    if (scores.some(row => row.includes(0))) {
+      Site.fb('s7-compare-fb','bad','✗ 두 진단 답안의 세 관점에 모두 점수를 매겨 보세요.');
+      return;
+    }
+    let differences = 0;
+    const totals = [0,0,0,0];
+    $('s7-result').innerHTML = gradeRows.map(({label,model},i) => {
+      const values = [];
+      scores[i].forEach((score,j) => {
+        const same = score === model[j];
+        differences += same ? 0 : 1;
+        totals[j*2] += score;
+        totals[j*2+1] += model[j];
+        values.push(`${score}점 (${same ? '✓ 일치' : '✗ 차이 ' + Math.abs(score-model[j]) + '점'})`, model[j] + '점');
+      });
+      return cells([label,...values], true);
+    }).join('') + cells(['합계',...totals.map(t => t + ' / 10')], true);
+    compared = true;
+    $('s7-model').hidden = false;
+    Site.fb('s7-compare-fb','info', differences
+      ? `모범 채점과 ${differences}칸에서 점수가 갈렸습니다. 점수를 매길 때 근거로 삼은 문장을 견주어 보세요.`
+      : '✓ 여섯 칸 모두 모범 채점과 같습니다. 각 관점에서 어떤 문장이 점수의 근거였는지 짚어 보세요.');
+  }
+  $('s7-compare').addEventListener('click', compareScores);
+  $('s7-scores').addEventListener('change', function () {
+    if (compared) compareScores();
+  });
+  check('s7-check', 7, function () {
+    if (!compared) return [false, '두 진단 답안에 먼저 점수를 매기고 ‘모범 채점과 견주기’를 누르세요.'];
+    return $('s7-fix-a').value === 'minus' && $('s7-fix-b').value === 'remove'
+      ? [true, 'A는 갱신식의 부호를 고칩니다. B는 ∂L/∂b를 구할 때 x를 곱하지 않습니다. b가 1 변하면 예측값도 1 변하기 때문입니다.']
+      : [false, 'A의 표에서 a가 어느 방향으로 움직였나요? B의 표에서 a와 b가 매번 함께 움직인 까닭도 찾아보세요.'];
+  });
+
+  drawCard();
+  drawLoss1();
+  drawGraph();
+  drawCheck5();
+  drawLearning();
+  drawStudentTables();
+  Site.onEnter(3, drawLoss2);
+  Site.init('p3');
+});
+</script>
+</body>
+</html>
