@@ -26,9 +26,9 @@
   <div class="link-box">
     <b>교재와 이어지는 곳</b>
     <ul>
-      <li>PART1-A 2장 나 1) 도구마다 IDF 식이 다른 까닭 · <표 6> · [그림 2] · [그림 3], 2) 순위와 코사인이 유지되는 조건, <표 9> [그림 8]을 읽는 법</li>
+      <li>PART1-A 2장 나 1) 도구마다 IDF 식이 다른 까닭, 2) 순위와 코사인이 유지되는 조건, 처리 결정별 결과를 읽는 법</li>
       <li>PART1-A 활동 3(처리 결정 기록지), 활동 4 ③ 결정 카드(정답 코드 칸 7), 활동 5 시트에서 바꾸기</li>
-      <li>미니1 2시간판: 활동지 ④ 처리 결정 예측과 확인(결정 ① 주제어 빼기 · 결정 ② 평활 + 끝의 +1), 화면 9~13</li>
+      <li>미니1 2시간판: 활동지 ④ 처리 결정 예측과 확인(결정 ① 주제어 빼기 · 결정 ② 평활 + 끝의 +1), 화면 9 · 10 · 12 · 13</li>
     </ul>
   </div>
 
@@ -70,10 +70,10 @@
 
   <section class="card" aria-labelledby="h-card">
     <h2 id="h-card">4. 결정 카드: 한 문서에서 다섯 가지 IDF 식</h2>
-    <p class="made">PART1-A <표 6>과 같은 표를 지금 예시의 한 문서로 만듭니다. 딥페이크 D1~D4 예시의 D2를 고르면 교재 값(피해 1.204 · 규제 0.903 → 평활 + 1에서 3.833 · 4.532로 뒤집힘)이 나옵니다.</p>
+    <p class="made">PART1-A 2장 나 1)의 도구별 IDF 표와 같은 표를 지금 예시의 한 문서로 만듭니다. 딥페이크 D1~D4 예시의 D2를 고르면 교재 값(피해 1.204 · 규제 0.903 → 평활 + 1에서 3.833 · 4.532로 뒤집힘)이 나옵니다.</p>
     <div class="ctl-grid"><label>문서<select id="card-doc"></select></label></div>
     <div id="card"></div>
-    <div class="q-box"><b>읽는 법</b>밑만 바꾸면 모든 값이 같은 수배가 되어 순위가 그대로입니다. 끝의 +1은 TF가 큰 단어에 TF만큼을 얹어 주므로 순위를 뒤집을 수 있습니다. 평활(분자 · 분모에 1)도 IDF의 크기 순서는 지키지만 TF를 곱한 순위는 바꿀 수 있습니다. 뒤집히는 문턱은 TF가 p > q인 두 단어에서 (q·IDF_B − p·IDF_A)/(p − q)보다 더하는 수가 클 때입니다.</div>
+    <div class="q-box"><b>읽는 법</b>밑만 바꾸면 모든 값이 같은 수배가 되어 순위가 그대로입니다. 끝의 +1은 TF가 큰 단어에 TF만큼을 얹어 주므로 순위를 뒤집을 수 있습니다. 평활(분자 · 분모에 1)도 IDF의 크기 순서는 지키지만 TF를 곱한 순위는 바꿀 수 있습니다.<details><summary>뒤집히는 문턱의 식 (직접 구해 본 뒤 펼치기)</summary>TF가 p > q인 두 단어에서 더하는 수가 (q·IDF_B − p·IDF_A)/(p − q)보다 클 때 뒤집힙니다.</details></div>
   </section>
 
   <ul class="lab-nav" aria-label="PART1-A 실습 페이지">
@@ -141,11 +141,11 @@ document.addEventListener('DOMContentLoaded', function () {
     $('cmp').innerHTML = side('기준: 교과서 식', r0) + side('내가 바꾼 결정', r1, r0);
     var read = '';
     if (key === 'mini8' && r0.groups.length >= 2) {
-      read = '<div class="q-box"><b>PART1-A 교재 <표 9> · 미니1 교재 표 5와 견주기</b>주제어 인공지능 빼기: TF 0.485 → 0.429, TF-IDF 0.209 → 0.206. 밑 log₁₀ → ln: 0.209 그대로. 평활 + 끝의 +1(ln): 0.209 → 0.365. 명사만 세기: TF 0.522, TF-IDF 0.184. 위의 단추로 하나씩 눌러 같은 값이 나오는지 확인하세요.</div>';
+      read = '<div class="q-box"><b>연수 교재의 값과 견주기</b>주제어 인공지능 빼기: TF 0.485 → 0.429, TF-IDF 0.209 → 0.206. 밑 log₁₀ → ln: 0.209 그대로. 평활 + 끝의 +1(ln): 0.209 → 0.365. 명사만 세기: TF 0.522, TF-IDF 0.184. 위의 단추로 하나씩 눌러 같은 값이 나오는지 확인하세요.</div>';
     } else if (key === 'e3') {
       read = '<div class="q-box"><b>활동 3의 세 설정</b>기준은 설정 2(명사 목록 앞부분 맞춤 + 본 · 연구 · 결과 빼기, 12종)입니다. 셈 방식을 띄어쓰기 낱말로 바꾸면 조사가 붙은 조각이 다시 올라옵니다. 같은 말 묶기는 TF-IDF 계산기 페이지의 설정 3 단추로 해 보세요.</div>';
     } else if (/새/.test(P1EX.get(key).tag)) {
-      read = '<div class="q-box"><b>새 예시로 예측해 보기</b>주제어(' + esc(ex.topic) + ')를 빼면 TF 코사인과 TF-IDF 코사인 가운데 어느 쪽이 더 바뀔까요? 주제어의 DF가 N에 가까울수록 IDF가 0에 가까워 TF-IDF 쪽은 거의 그대로입니다.</div>';
+      read = '<div class="q-box"><b>새 예시로 예측해 보기</b>주제어(' + esc(ex.topic) + ')를 빼면 TF 코사인과 TF-IDF 코사인 가운데 어느 쪽이 더 바뀔까요? 주제어의 DF와 IDF를 먼저 보고 답한 뒤 결정 ①을 누릅니다.</div>';
     }
     $('read').innerHTML = read;
     // 결정 카드
