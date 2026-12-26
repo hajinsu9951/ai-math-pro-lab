@@ -1,6 +1,6 @@
 /* 학생 활동과 연수용 활동. ?pd=1이면 시간, 발문, 예시 답을 함께 보인다 */
 (() => {
-const C = Calc, D = Data, PDON = new URLSearchParams(location.search).get('pd') === '1';
+const C = Calc, D = Data, PDON = new URLSearchParams(location.search).get('pd') === '1', EMB = new URLSearchParams(location.search).get('embed') === '1';
 const KEY = 'rain-web-1' + (PDON ? '-pd' : '');
 let S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장이 막힌 브라우저 */ } };
@@ -319,7 +319,7 @@ const fill = (el, st) => { Object.entries(A).forEach(([k, a]) => { if (el.queryS
 function need(el) { el.querySelectorAll('[data-need]').forEach(p => { const t = get(p.dataset.need), o = []; const d = p.dataset; if (d.words) d.words.split(',').forEach(w => o.push([w, t.includes(w)])); if (d.num) o.push(['숫자', /[0-9]|[한두세네] (편|번|명)|서른/.test(t)]); if (d.word2) o.push(['단어 두 개', D.words.filter(w => t.includes(w)).length >= 2]); if (d.field) o.push(['분야', /자연|기술|제도/.test(t)]); const s = t.split(/[.?!]\s|[.?!]$/).filter(x => x.trim()).length; if (d.max) o.push([`${d.max}문장 이내`, s > 0 && s <= +d.max]); p.textContent = '들어 있나요?  ' + o.map(([a, b]) => `${a} ${b ? '있음' : '아직'}`.replace('이내 있음', '이내').replace('이내 아직', '이내로')).join('  /  '); }); }
 
 /* 연수용 도움 칸 */
-function pd(st) { const P = window.PD; if (!PDON || !P) return ''; const r = P.lessons.flatMap(l => l.rows.map(r => ({ ...r, l: l.name }))).filter(r => r.ids.includes(st.id)); const a = P.ans[st.id]; if (!r.length && !a) return ''; return `<aside class="pd noprint"><h3>수업에서는</h3>${r.map(r => `<dl><dt>시간</dt><dd>${r.l} ${r.f}~${r.t}분, 화면 ${r.scr}</dd><dt>발문</dt><dd>${r.ask}</dd>${r.expect ? `<dt>예상 반응</dt><dd>${r.expect}</dd>` : ''}${r.hint ? `<dt>막힐 때</dt><dd>${r.hint}</dd>` : ''}</dl>`).join('<hr>')}${a ? `<details><summary>예시 답 보기</summary><div class="ans">${a}</div></details>` : ''}${st.html.toString().includes('chk') || /chk/.test(st.src || '') ? '<p><button class="btn w" data-act="fill">계산 답 채우기</button></p>' : ''}</aside>`; }
+function pd(st) { const P = window.PD; if (EMB || !PDON || !P) return ''; const r = P.lessons.flatMap(l => l.rows.map(r => ({ ...r, l: l.name }))).filter(r => r.ids.includes(st.id)); const a = P.ans[st.id]; if (!r.length && !a) return ''; return `<aside class="pd noprint"><h3>수업에서는</h3>${r.map(r => `<dl><dt>시간</dt><dd>${r.l} ${r.f}~${r.t}분, 화면 ${r.scr}</dd><dt>발문</dt><dd>${r.ask}</dd>${r.expect ? `<dt>예상 반응</dt><dd>${r.expect}</dd>` : ''}${r.hint ? `<dt>막힐 때</dt><dd>${r.hint}</dd>` : ''}</dl>`).join('<hr>')}${a ? `<details><summary>예시 답 보기</summary><div class="ans">${a}</div></details>` : ''}${st.html.toString().includes('chk') || /chk/.test(st.src || '') ? '<p><button class="btn w" data-act="fill">계산 답 채우기</button></p>' : ''}</aside>`; }
 
 const tabs = [['0', '시작'], ['1', '1차시 역사'], ['2', '2차시 국어'], ['3', '3차시 수학'], ['4', '4차시 수학'], ['5', '5차시 함께'], ['6', '심화'], ['r', '내 기록']];
 function bind(el, st) {
@@ -347,6 +347,12 @@ function show(id, keep) {
   if (location.hash.slice(1) !== id) history.pushState(null, '', '#' + id); if (!keep) scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && b.dataset.go && (b.closest('.top,.nums,.move'))) show(b.dataset.go); });
+/* 진행 화면 안에 끼워졌을 때. 넘기는 글쇠를 바깥으로 알리고, 답 채우기를 받는다 */
+if (EMB) {
+  document.body.classList.add('embed');
+  addEventListener('keydown', e => { const f = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName); const c = { PageDown: 'next', PageUp: 'prev', ArrowRight: f ? '' : 'next', ArrowLeft: f ? '' : 'prev' }[e.key]; if (c) { e.preventDefault(); parent.postMessage({ rain: c }, '*'); } });
+  addEventListener('message', e => { if (e.source === parent && e.data && e.data.rain === 'fill') { const el = document.querySelector('.step'); if (el) fill(el, steps.find(s => s.id === el.dataset.id)); } });
+}
 const go = () => { const h = location.hash.slice(1); show(h === 'r' || steps.some(s => s.id === h) ? h : '0-1'); };
 addEventListener('popstate', go); addEventListener('hashchange', go);
 if (PDON) { document.title = '같은 비, 다른 말 (연수)'; document.querySelector('.name').textContent = '같은 비, 다른 말 (연수)'; const s = document.createElement('script'); s.src = 'pd.js'; s.onload = s.onerror = go; document.body.append(s); } else { document.querySelector('.name').href = '#0-1'; go(); }

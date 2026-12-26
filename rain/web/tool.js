@@ -42,3 +42,5 @@ $('cand').onclick = e => { const b = e.target.closest('[data-c]'), i = S.words.f
 $('kind').onchange = e => { S.kind = e.target.value; calc(); }; ['ga', 'gb'].forEach((k, i) => { $(k).onchange = e => { S.g[i] = e.target.value.trim() || ['기사', '논문'][i]; draw(); }; });
 draw();
 })();
+/* 진행 화면 안에 끼워졌을 때 */
+if (/embed=1/.test(location.search)) { document.body.classList.add('embed'); addEventListener('keydown', e => { const c = { PageDown: 'next', PageUp: 'prev' }[e.key]; if (c) { e.preventDefault(); parent.postMessage({ rain: c }, '*'); } }); }
