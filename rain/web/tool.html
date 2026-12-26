@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 글로 세기</title><link rel="stylesheet" href="app.css"></head>
+<body><header class="top"><div class="wrap"><a class="name" href="index.html">같은 비, 다른 말</a><nav class="tabs"><button aria-current="true">우리 글로 세기</button></nav></div></header>
+<main class="wrap">
+<p class="lead">두 묶음의 글을 붙여 넣고 단어를 정하면 TF, DF, TF-IDF, 코사인을 구합니다. 글은 네 편부터 열 편까지, 단어는 열두 개까지 넣습니다. 이 기기 밖으로 나가지 않습니다.</p>
+<p class="noprint"><span id="load"></span> <button class="btn w" id="clear">모두 비우기</button></p>
+<p>두 묶음의 이름 <input id="ga" aria-label="첫째 묶음의 이름" style="width:7em"> <input id="gb" aria-label="둘째 묶음의 이름" style="width:7em"></p>
+<div id="docs" class="docs"></div><p class="noprint"><button class="btn w" id="more">글 한 편 더</button></p>
+<h3>단어</h3><p class="sm">글자 그대로 찾습니다. 침수를 넣으면 침수와, 침수를도 함께 셉니다. 두 번 이상 나온 말을 눌러 넣어도 됩니다.</p>
+<div id="cand"></div><div id="words" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+<h3>IDF의 식</h3><p><select id="kind" aria-label="IDF의 식"><option value="log">log(N ÷ DF)</option><option value="ln">ln(N ÷ DF)</option><option value="smooth">ln((1 + N) ÷ (1 + DF))</option><option value="smooth1">ln((1 + N) ÷ (1 + DF)) + 1</option><option value="ratio">N ÷ DF (로그 없이)</option></select></p>
+<div id="out"></div>
+</main><script src="calc.js"></script><script src="data.js"></script><script src="tool.js"></script></body></html>
