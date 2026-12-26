@@ -331,7 +331,7 @@ function bind(el, st) {
 }
 const body = st => `<div class="step" data-id="${st.id}"><div class="band"><h2>${st.name}</h2><small>${st.sheet}</small></div>${pd(st)}${st.html()}</div>`;
 function show(id, keep) {
-  const box = document.getElementById('step'), i = steps.findIndex(s => s.id === id), t = id[0]; A = {};
+  const box = document.getElementById('step'), i = steps.findIndex(s => s.id === id), t = id[0]; A = {}; document.body.dataset.ch = t;
   document.getElementById('tabs').innerHTML = tabs.map(([k, n]) => `<button data-go="${k === 'r' ? 'r' : steps.find(s => s.id[0] === k).id}" aria-current="${k === t}">${n}</button>`).join('');
   document.getElementById('nums').innerHTML = steps.filter(s => s.id[0] === t).map(s => `<li><button data-go="${s.id}" aria-current="${s.id === id}">${s.name}${get('ok_' + s.id) ? ' ✓' : ''}</button></li>`).join('');
   if (i < 0) {
