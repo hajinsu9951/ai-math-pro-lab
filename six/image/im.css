@@ -1,0 +1,31 @@
+/* 이미지 복원에만 쓰는 모양 */
+canvas { display: block; width: 100%; height: auto; border-radius: 2px; } .tap2 { cursor: crosshair; }
+.cvs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0; } .cvs.c2 { grid-template-columns: 1fr 1fr; } .cvs figure { margin: 0; } .cvs figcaption { text-align: left; }
+.tools2 { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; } .tools2 p { margin: 4px 0; } .lab2 { gap: 14px 40px; align-items: start; } tr.cur > * { background: var(--band); }
+.cmp { position: relative; user-select: none; } .cmp img { display: block; width: 100%; } .cmp .top2 { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--c, 50%)) 0 0); } .cmp::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--c, 50%); border-left: 2px solid #fff; box-shadow: 0 0 6px rgba(0,0,0,.5); } .cmp span { position: absolute; top: 10px; background: rgba(12,24,32,.78); color: #fff; padding: 2px 10px; font-size: .9rem; border-radius: 3px; z-index: 1; } .cmp .l { left: 10px; } .cmp .r { right: 10px; }
+.sw3 { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -.3em; border: 1px solid #7b8790; margin-right: .5em; }
+.frac { display: inline-block; vertical-align: middle; text-align: center; line-height: 1.25; } .frac > b { display: block; font-weight: inherit; padding: 0 .3em; } .frac > b + b { border-top: 1px solid currentColor; }
+.anb { width: 100%; font-size: clamp(1.15rem, 1.8vw, 2.1rem); line-height: 1.65; background: #fff; padding: 1.2em 1.6em; align-self: start; max-height: 100%; overflow: auto; } .anb p { margin: 0 0 .7em; } .anb table { font-size: .95em; margin: .3em 0 .9em; } .anb.off { visibility: hidden; } .anb b { color: var(--red); font-weight: 700; }
+.ans table { color: inherit; } .ans b { font-weight: 700; }
+.g3.five5 span { width: 2.7em; height: 2.5em; } .g3.nine span { width: 3em; height: 2.7em; }
+.sl .ph3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2em; width: 100%; } .sl .ph3 .ph { text-align: center; } .sl .full .ph img { max-height: 27em; object-fit: contain; }
+.sl .g3.five5 { font-size: 1em; } .sl svg.plot { max-width: 36em; }
+.sl .kt { min-width: 0; width: 100%; font-size: 1.06em; } .sl .kt th, .sl .kt td { padding: .55em .7em; border-bottom: 1px solid #b9c3cb; } .sl .kt thead th { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); } .kt .hotc { background: #fbe9d2; font-weight: 700; }
+.sl .kt th:first-child { text-align: left; white-space: nowrap; }
+.flow.f4 { grid-template-columns: repeat(4, 1fr); } .flow.f4 b { min-height: 3em; }
+.hours.h4 { grid-template-columns: repeat(4, 1fr); } .hours.h4 .ph { aspect-ratio: 4/3; }
+.labhead { display: flex; flex-wrap: wrap; gap: 8px 28px; border-bottom: 2px solid var(--ink); margin-bottom: 20px; } .labhead button { font: inherit; font-size: 1.15rem; font-weight: 700; border: 0; background: none; min-height: 48px; padding: 6px 0; color: var(--ink2); cursor: pointer; } .labhead [aria-current=true] { color: var(--ink); box-shadow: inset 0 -4px 0 var(--ink); }
+@media (max-width: 900px) { .hours.h4 { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .cvs { grid-template-columns: 1fr 1fr; } .cvs figure:nth-child(3) { grid-column: span 2; } .sl .ph3 { grid-template-columns: 1fr; } .flow.f4 { grid-template-columns: 1fr; } .g3.five5 span { width: 2.3em; height: 2.2em; } }
+@media (max-width: 860px) { .flow.f4 { grid-template-columns: 1fr; } .sl .ph3 { grid-template-columns: 1fr; } }
+.hero.im > img { object-position: 60% 40%; } .noemb { margin-bottom: 14px; } .embed .noemb { display: none; } .labw { max-width: 1160px; }
+.anb.off { visibility: hidden; } .run .over.off { opacity: 0; }
+.sl .in > .ph { max-width: 100%; } .sl .in > .ph img { width: auto; max-width: 100%; max-height: 19em; margin: 0 auto; object-fit: contain; } .sl-b9 > .ph img { max-height: 9.6em !important; } .sl-c1 > .ph img, .sl-c8 > .ph img, .sl-c8b > .ph img, .sl-c12 > .ph img { max-height: 24em !important; }
+.sl .sl-b6 .ph3 .ph img { max-height: 13em; width: auto; margin: 0 auto; } .sl .pair2 .ph img { max-height: 21em; }
+@media (max-width: 860px) { .sl .in > .ph img { max-height: none !important; width: 100%; } }
+@media (max-width: 860px) { .sl .kt { font-size: .82em; } .sl .kt th, .sl .kt td { padding: .5em .3em; } .sl .kt th:first-child { white-space: normal; } }
+.embed .cmp, .embed .cmp + input { max-width: 720px; margin-left: auto; margin-right: auto; } .embed .cmp + input { display: block; }
+.sl .kt thead th { font-size: .8em; } .sl-c7 .q { font-size: 2em; margin-bottom: .4em; } .sl-c7 .kt th, .sl-c7 .kt td { padding: .42em .6em; }
+
+/* 좁은 화면의 미리보기는 내용만큼 늘린다 */
+@media (max-width: 860px) { .pics .sl { aspect-ratio: auto; container-type: inline-size; padding: 12px 0; } .pics .sl .in { height: auto; } }

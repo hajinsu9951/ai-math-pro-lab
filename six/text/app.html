@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>활동, 텍스트 데이터 분석</title><link rel="stylesheet" href="../common/base.css"></head>
+<body><header class="top"><div class="wrap"><a class="name" href="index.html">텍스트 데이터 분석</a><nav class="tabs" id="tabs" aria-label="단원"></nav></div></header>
+<main class="wrap lesson"><ol class="nums" id="nums" aria-label="활동"></ol><div id="step"></div></main>
+<script>window.KIT = {"key":"tx-app","tabs":[["1","순위 읽기"],["2","문서와 합계"],["3","함께 나온 말"],["4","표본과 결론"]]};</script>
+<script src="../common/plot.js"></script><script src="../common/kit.js"></script>
+<script>
+/* 예시 답은 ?pd=1일 때만 읽는다 */
+(async () => { const add = f => new Promise(r => { const s = document.createElement('script'); s.src = f; s.onload = s.onerror = r; document.body.append(s); }); if (CL.PDON) await add('pd.js'); await add('app.js'); })();
+</script></body></html>

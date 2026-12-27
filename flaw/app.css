@@ -95,3 +95,4 @@ svg text { font: 14px "Pretendard Variable", "Malgun Gothic", sans-serif; fill: 
 
 /* 끼워 넣은 활동 화면 */
 .embed .top, .embed .nums, .embed .move, .embed .pd { display: none !important; } .embed .lesson, .embed .plain { display: block; max-width: 1080px; padding-top: 20px; } .embed { font-size: 19px; } .embed .step > .band { min-height: 0 !important; padding: 0 0 10px !important; background: none !important; color: var(--ink) !important; border-bottom: 2px solid var(--ink) !important; border-radius: 0 !important; } .embed .step > .band small { color: var(--ink2) !important; } .embed .plain > h2:first-child { font-size: 1.6rem; }
+.hero .six { position: absolute; top: 14px; left: 24px; font-size: .95rem; } .hero .six a { color: #dfe7ec; min-height: 44px; display: inline-flex; align-items: center; text-decoration-color: rgba(223,231,236,.5); } @media (max-width: 680px) { .hero .six { left: 16px; } }
