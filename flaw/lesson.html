@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진행 화면, 흠집탐정단</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="lesson.css"><link rel="stylesheet" href="hj.css"></head>
+<body class="run">
+<header class="bar"><button class="ic" id="map" aria-haspopup="dialog">순서</button><div class="where"><b id="act"></b><span id="les"></span></div><ol class="phase" id="phase" aria-label="지금 하는 일"></ol><button class="tm" id="tm" title="눌러서 시작하고 멈춥니다"></button></header>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
+<main id="stage" class="stage" tabindex="-1"></main>
+<footer class="foot"><div class="util"><button class="ic" id="wn">강사 창</button><button class="ic" id="nt" aria-pressed="false">안내 보기</button><button class="ic" id="fs">전체 화면</button><button class="ic" id="hp">쓰는 법</button></div><div class="dots" id="dots" aria-label="이 단계의 화면"></div><div class="mv"><button class="btn w" id="prev">이전</button><button class="btn" id="next"></button></div></footer>
+<aside class="side" id="side" hidden aria-label="강사 안내"></aside>
+<dialog id="dlg"></dialog>
+<script src="core.js"></script><script src="slides.js"></script><script src="pins.js"></script><script src="pd.js"></script><script src="guide.js"></script><script src="lesson.js"></script></body></html>

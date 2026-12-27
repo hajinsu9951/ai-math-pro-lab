@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>필터 실험실, 흠집탐정단</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="hj.css"></head>
+<body><header class="top"><div class="wrap"><a class="name" href="index.html">흠집탐정단</a><nav class="tabs"><button aria-current="true">필터 실험실</button></nav></div></header>
+<main class="wrap plain">
+<p class="lead">밝기와 필터의 수를 마음대로 바꾸어 보세요. 필터 값<span class="hid1">과 판정</span>이 바로 바뀝니다.</p>
+<div class="lab3">
+<div><h3>밝기</h3><select id="ps" aria-label="밝기 모양 고르기"></select><div id="pg"></div></div>
+<div><h3>필터</h3><select id="fs" aria-label="필터 고르기"></select><div id="fg"></div><p class="noprint"><button class="btn w" id="neg">부호 뒤집기</button> <button class="btn w" id="tr">행과 열 바꾸기</button></p></div>
+<div class="res" id="res" role="status"></div>
+</div>
+<div class="tools"><label>기준값 T <input class="n" id="t" value="30" inputmode="numeric" aria-label="기준값 T"></label><label><input type="checkbox" id="ab"> 부호를 뗀 |z|로 판정하기</label></div>
+<div id="gr" class="two"></div>
+<h3 class="hid1">스팟 네 개를 한꺼번에 검사하기</h3><p class="hid1"><select id="set" aria-label="스팟 묶음 고르기"></select></p><div id="all"></div>
+</main><script src="core.js"></script><script src="tool.js"></script>
+</body></html>
